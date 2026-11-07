@@ -13,8 +13,8 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain — 3건 대기 (FR-003, FR-018, FR-021)
-- [x] Requirements are testable and unambiguous — 단, 위 3건과 운영 설정값은 결정 후 확정
+- [x] No [NEEDS CLARIFICATION] markers remain — 3건 결정 반영 (FR-003, FR-018, FR-021)
+- [x] Requirements are testable and unambiguous — 운영 설정값의 수치는 출시 전 확정
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria — FR-003·FR-018·FR-021은 결정 대기
+- [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
