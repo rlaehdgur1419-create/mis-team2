@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UC1 수집 모니터 화면설계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* =========================================================
+   TOKENS — SD_05 스타일가이드 v1.0 그대로 (수정 금지, 참조만)
+   ========================================================= */
+:root{
+  --brand-50:#EEF3FF; --brand-100:#DCE6FF; --brand-200:#B9CCFF; --brand-300:#8AA9FF; --brand-400:#5C84FA;
+  --brand-500:#3A63EE; --brand-600:#2A4FD6; --brand-700:#2140AE; --brand-800:#1D3688; --brand-900:#1B2F6B;
+  --n-0:#FFFFFF; --n-25:#FBFAF7; --n-50:#F3F1EB; --n-100:#E8E5DC; --n-200:#D6D2C6; --n-300:#B8B3A5;
+  --n-400:#8F8A7D; --n-500:#6B675C; --n-600:#514E45; --n-700:#3B3932; --n-800:#27261F; --n-900:#191813;
+  --gate-bg:#FEF3F2; --gate-border:#D92D20; --gate-fg:#912018; --gate-strong:#B42318;
+  --fallback-bg:#F3F1EB; --fallback-border:#8F8A7D; --fallback-fg:#3B3932;
+  --ok-bg:#ECFDF3; --ok-border:#75E0A7; --ok-fg:#067647;
+  --warn-bg:#FFFAEB; --warn-border:#FEC84B; --warn-fg:#B54708;
+  --hold-bg:#F1F0F6; --hold-border:#B9B6CC; --hold-fg:#4E4B66;
+  --info-bg:#EEF3FF; --info-border:#8AA9FF; --info-fg:#1D3688;
+  --bg:#FBFAF7; --surface:#FFFFFF; --surface-2:#F3F1EB; --line:#E8E5DC; --line-strong:#D6D2C6;
+  --fg:#191813; --fg-2:#514E45; --fg-3:#6B675C;
+  --accent:var(--brand-600); --accent-hover:var(--brand-700); --accent-soft:var(--brand-50); --focus:#2A4FD6;
+  --font-ui:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --font-quote:"Gowun Batang",serif; --font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:20px;
+  --e-1:0 1px 2px rgba(25,24,19,.06),0 0 0 1px rgba(25,24,19,.04);
+  --e-2:0 4px 12px rgba(25,24,19,.08),0 0 0 1px rgba(25,24,19,.04);
+  --e-3:0 16px 40px rgba(25,24,19,.16),0 0 0 1px rgba(25,24,19,.05);
+  --t-fast:120ms; --t-base:200ms; --t-slow:320ms; --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13120E; --surface:#1C1B16; --surface-2:#25241E; --line:#33312A; --line-strong:#45433A;
+    --fg:#F3F1EB; --fg-2:#C9C5B8; --fg-3:#A29E92; --accent:#8AA9FF; --accent-hover:#B9CCFF; --accent-soft:#1D2547;
+    --gate-bg:#2C1514; --gate-border:#F97066; --gate-fg:#FDA29B; --gate-strong:#F97066;
+    --fallback-bg:#25241E; --fallback-border:#8F8A7D; --fallback-fg:#E8E5DC;
+    --ok-bg:#0E2A1D; --ok-border:#2F8F5E; --ok-fg:#75E0A7; --warn-bg:#2D200A; --warn-border:#B54708; --warn-fg:#FEC84B;
+    --hold-bg:#22212C; --hold-border:#5B5873; --hold-fg:#C9C6DB; --info-bg:#1A2140; --info-border:#3A63EE; --info-fg:#B9CCFF; --focus:#8AA9FF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13120E; --surface:#1C1B16; --surface-2:#25241E; --line:#33312A; --line-strong:#45433A;
+  --fg:#F3F1EB; --fg-2:#C9C5B8; --fg-3:#A29E92; --accent:#8AA9FF; --accent-hover:#B9CCFF; --accent-soft:#1D2547;
+  --gate-bg:#2C1514; --gate-border:#F97066; --gate-fg:#FDA29B; --gate-strong:#F97066;
+  --fallback-bg:#25241E; --fallback-border:#8F8A7D; --fallback-fg:#E8E5DC;
+  --ok-bg:#0E2A1D; --ok-border:#2F8F5E; --ok-fg:#75E0A7; --warn-bg:#2D200A; --warn-border:#B54708; --warn-fg:#FEC84B;
+  --hold-bg:#22212C; --hold-border:#5B5873; --hold-fg:#C9C6DB; --info-bg:#1A2140; --info-border:#3A63EE; --info-fg:#B9CCFF; --focus:#8AA9FF;
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:14.5px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--font-mono);font-size:.88em}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--fg-3)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ex{font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:var(--fg-3);border:1px dashed var(--line-strong);border-radius:4px;padding:0 5px;white-space:nowrap}
+.tbd{font-size:11px;font-weight:700;color:var(--warn-fg);background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:4px;padding:0 6px;white-space:nowrap}
+
+/* ---------- doc bar (설계 문서 조작부 — 제품 UI 아님) ---------- */
+.docbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 20px;
+  background:#191813;color:#E8E5DC;font-size:12.5px}
+.docbar .id{font-family:var(--font-mono);font-weight:600;color:#FEC84B}
+.docbar .sp{flex:1}
+.docbar .seg{display:inline-flex;background:#27261F;border-radius:8px;padding:3px;gap:2px}
+.docbar .seg button{border:0;background:none;color:#B8B3A5;font-size:12px;padding:4px 10px;border-radius:6px;cursor:pointer}
+.docbar .seg button[aria-pressed="true"]{background:#3B3932;color:#fff;font-weight:600}
+.docbar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.docbar select{background:#27261F;color:#E8E5DC;border:1px solid #3B3932;border-radius:6px;font:inherit;font-size:12px;padding:3px 6px}
+
+/* ---------- app shell ---------- */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 42px)}
+.topbar{grid-column:1/-1;position:sticky;top:42px;z-index:30;display:flex;align-items:center;gap:16px;padding:0 24px;height:64px;
+  background:var(--surface);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:15.5px;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--brand-600);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;position:relative;flex:none}
+.mark::after{content:"";position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#FEC84B;border:2px solid var(--surface)}
+.topbar .ctx{font-size:13px;color:var(--fg-3);border-left:1px solid var(--line);padding-left:16px;white-space:nowrap}
+.topbar .grow{flex:1}
+.side{border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:106px;height:calc(100vh - 106px);overflow:auto;background:var(--bg)}
+.side .grp{font-size:11px;font-weight:700;color:var(--fg-3);letter-spacing:.04em;margin:4px 10px 8px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--fg-2);text-decoration:none;font-size:14px;font-weight:500;cursor:pointer}
+.nav a:hover{background:var(--surface-2);color:var(--fg)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.nav a .k{font-family:var(--font-mono);font-size:10.5px;color:var(--fg-3);width:34px;flex:none}
+.nav a .lock{margin-left:auto;font-size:11px;color:var(--fg-3)}
+.nav a .cnt{margin-left:auto;font-size:11.5px;font-weight:700;padding:0 7px;border-radius:99px;background:var(--gate-bg);color:var(--gate-fg);border:1px solid var(--gate-border)}
+.side .foot{margin:24px 10px 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--fg-3);line-height:1.55}
+main.view{padding:28px 32px 80px;min-width:0}
+.view-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.view-h h1{font-size:24px;font-weight:700;letter-spacing:-.025em;margin:0;line-height:1.35}
+.view-h .sub{font-size:13px;color:var(--fg-3);margin-top:4px}
+
+/* ---------- grid & panels ---------- */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--e-1);position:relative;min-width:0}
+.panel > h2{font-size:15.5px;font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:8px;letter-spacing:-.015em}
+.panel > .desc{font-size:12.5px;color:var(--fg-3);margin:0 0 14px}
+.panel .hd-act{position:absolute;top:16px;right:16px}
+
+/* ---------- SD_05 components (y-*) ---------- */
+.y-btn{--h:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h);padding:0 18px;border-radius:var(--r-sm);
+  border:1px solid transparent;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.y-btn:active:not([aria-disabled="true"]){transform:scale(.98)}
+.y-btn.primary{background:var(--brand-600);color:#fff}
+.y-btn.primary:hover:not([aria-disabled="true"]){background:var(--brand-700)}
+.y-btn.secondary{background:var(--accent-soft);color:var(--accent)}
+.y-btn.outline{background:var(--surface);color:var(--fg);border-color:var(--line-strong)}
+.y-btn.outline:hover:not([aria-disabled="true"]){background:var(--surface-2)}
+.y-btn.ghost{background:transparent;color:var(--fg-2)}
+.y-btn.ghost:hover{background:var(--surface-2)}
+.y-btn.request{background:var(--surface);color:var(--gate-fg);border:1.5px solid var(--gate-border)}
+.y-btn.request:hover:not([aria-disabled="true"]){background:var(--gate-bg)}
+.y-btn.sm{--h:36px;padding:0 14px;font-size:13.5px;border-radius:8px}
+.y-btn.xs{--h:30px;padding:0 10px;font-size:12.5px;border-radius:7px}
+.y-btn.block{width:100%}
+.y-btn[aria-disabled="true"]{background:var(--surface-2)!important;color:var(--fg-3)!important;border:1px dashed var(--line-strong)!important;cursor:not-allowed}
+.y-btn[aria-disabled="true"]::before{content:"";width:13px;height:13px;flex:none;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
+.y-why{display:block;font-size:12px;color:var(--gate-fg);margin-top:6px;line-height:1.45}
+.y-why::before{content:"잠김 · ";font-weight:700}
+.y-why.perm{color:var(--fg-3)}
+.y-why.perm::before{content:"권한 · "}
+
+.y-badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--r-xs);font-size:12px;font-weight:700;border:1px solid;white-space:nowrap;line-height:1}
+.y-badge.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-border)}
+.y-badge.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-border)}
+.y-badge.hold{background:var(--hold-bg);color:var(--hold-fg);border-color:var(--hold-border)}
+.y-badge.gate{background:var(--gate-bg);color:var(--gate-fg);border-color:var(--gate-border)}
+.y-badge.info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-border)}
+.y-badge.neutral{background:var(--surface-2);color:var(--fg-2);border-color:var(--line-strong)}
+.y-badge i{font-style:normal;font-family:var(--font-mono);font-size:10.5px}
+
+.y-dday{display:inline-flex;align-items:baseline;gap:2px;font-variant-numeric:tabular-nums;font-weight:800;font-size:13.5px;padding:2px 8px;border-radius:7px;background:var(--surface-2);color:var(--fg-2);white-space:nowrap}
+.y-dday.soon{background:var(--warn-bg);color:var(--warn-fg)}
+.y-dday.urgent{background:var(--gate-bg);color:var(--gate-fg)}
+.y-dday.changed{box-shadow:inset 0 0 0 1.5px currentColor}
+.y-dday .was{font-weight:500;font-size:11px;text-decoration:line-through;opacity:.7;margin-right:4px}
+
+.y-gate{border:1.5px solid var(--gate-border);background:var(--gate-bg);border-radius:var(--r-md);padding:16px 18px;color:var(--fg)}
+.y-gate .hd{display:flex;align-items:flex-start;gap:10px}
+.y-gate .ic{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gate-strong);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:1px}
+.y-gate .gid{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--gate-fg);background:var(--surface);border:1px solid var(--gate-border);border-radius:4px;padding:1px 6px;margin-right:6px}
+.y-gate .ttl{font-weight:700;font-size:15px;line-height:1.45}
+.y-gate dl{display:grid;grid-template-columns:68px 1fr;gap:4px 10px;margin:12px 0 14px 32px;font-size:13.5px}
+.y-gate dt{color:var(--gate-fg);font-weight:600}
+.y-gate dd{margin:0;color:var(--fg-2)}
+.y-gate .acts{display:flex;flex-wrap:wrap;gap:8px 10px;margin-left:32px;align-items:flex-start}
+.y-gate .state{font-size:12px;color:var(--warn-fg);font-weight:700;margin:6px 0 0 32px;display:none}
+.y-gate.sent{border-style:dashed}
+.y-gate.sent .ic{background:var(--warn-fg)}
+.y-gate.sent .state{display:block}
+.y-gate .auto{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--fg-2);background:var(--surface);border:1px solid var(--line-strong)}
+.y-gate .auto::before{content:"↻";font-weight:800;color:var(--accent)}
+
+.y-fallback{border:1.5px dashed var(--fallback-border);background:var(--fallback-bg);border-radius:var(--r-md);padding:14px 16px;color:var(--fallback-fg)}
+.y-notice{border:1px solid var(--info-border);background:var(--info-bg);border-radius:var(--r-md);padding:14px 16px;color:var(--info-fg);font-size:13.5px}
+.y-notice b{display:block;color:var(--fg);margin-bottom:2px}
+
+.y-queue{display:flex;gap:8px;flex-wrap:wrap}
+.y-queue .q{display:flex;align-items:baseline;gap:6px;padding:5px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line-strong);font-size:12.5px;color:var(--fg-2);white-space:nowrap;cursor:pointer}
+.y-queue .q b{font-variant-numeric:tabular-nums;font-size:14.5px;color:var(--fg)}
+.y-queue .q.alert{border-color:var(--warn-border);background:var(--warn-bg);color:var(--warn-fg)}
+.y-queue .q.alert b{color:var(--warn-fg)}
+.y-queue .q.err{border-color:var(--gate-border);background:var(--gate-bg);color:var(--gate-fg)}
+.y-queue .q.err b{color:var(--gate-fg)}
+.y-queue .q.zero{opacity:.75}
+
+.y-field{display:flex;flex-direction:column;gap:6px}
+.y-field label{font-size:13px;font-weight:600;color:var(--fg-2)}
+.y-input,.y-select{height:48px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--surface);padding:0 14px;font:inherit;font-size:16px;color:var(--fg);width:100%;
+  transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+.y-input:focus,.y-select:focus{outline:0;border-color:var(--brand-600);box-shadow:0 0 0 4px rgba(42,79,214,.15)}
+.y-input[aria-invalid="true"]{border-color:var(--gate-border);background:var(--gate-bg)}
+.y-input::placeholder{color:transparent}
+.y-select.sm,.y-input.sm{height:36px;font-size:13.5px;border-radius:9px;padding:0 10px}
+.y-help{font-size:12.5px;color:var(--fg-3)}
+.y-seg{display:inline-flex;padding:4px;background:var(--surface-2);border-radius:12px;gap:2px;flex-wrap:wrap}
+.y-seg button{border:0;background:none;font:inherit;padding:6px 12px;border-radius:9px;font-size:13px;font-weight:600;color:var(--fg-2);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.y-seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--e-1)}
+.y-seg button .n{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--fg-3)}
+.y-evi{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line-strong);font:inherit;font-size:12px;font-weight:600;color:var(--fg-2);cursor:pointer;white-space:nowrap}
+.y-evi::before{content:"§";font-family:var(--font-quote);font-weight:700;color:var(--accent)}
+.y-evi:hover{border-color:var(--accent);color:var(--accent)}
+.y-mask{font-family:var(--font-mono);font-size:.9em;background:repeating-linear-gradient(-45deg,var(--surface-2) 0 4px,transparent 4px 8px);padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--fg-2)}
+.y-toast{display:inline-flex;align-items:center;gap:10px;background:#27261F;color:#F3F1EB;padding:12px 16px;border-radius:12px;font-size:14px;box-shadow:var(--e-3)}
+.y-toast::before{content:"✓";width:20px;height:20px;border-radius:50%;background:#12B76A;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.toast-wrap{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);opacity:0;transition:all var(--t-base);z-index:90;pointer-events:none}
+.toast-wrap.show{opacity:1;transform:translate(-50%,0)}
+
+/* table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+table.t{border-collapse:collapse;width:100%;font-size:13.5px}
+table.t th,table.t td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+table.t td.wrap{white-space:normal;min-width:180px}
+table.t thead th{background:var(--surface-2);font-size:12px;font-weight:600;color:var(--fg-2);position:sticky;top:0}
+table.t tbody tr:last-child td{border-bottom:0}
+table.t th.r,table.t td.r{text-align:right;font-variant-numeric:tabular-nums}
+table.t tbody tr.click{cursor:pointer}
+table.t tbody tr.click:hover{background:var(--surface-2)}
+table.t tbody tr.sel{background:var(--accent-soft)}
+table.t tbody tr.row-err td:first-child{box-shadow:inset 3px 0 0 var(--gate-border)}
+table.t tbody tr.row-hold td:first-child{box-shadow:inset 3px 0 0 var(--hold-border)}
+
+/* ---------- login (우측 상단) ---------- */
+.auth{position:relative}
+.auth .who{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);cursor:pointer;font:inherit;color:var(--fg)}
+.auth .who .role{font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:1px 8px}
+.auth .who .av{width:28px;height:28px;border-radius:50%;background:var(--brand-100);color:var(--brand-800);display:grid;place-items:center;font-weight:800;font-size:12px}
+.auth .menu{position:absolute;right:0;top:48px;width:260px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--e-3);padding:8px;display:none}
+.auth.open .menu{display:block}
+.auth .menu .me{padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px}
+.auth .menu .me b{display:block;font-size:14px}
+.auth .menu button{display:flex;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;font-size:13.5px;color:var(--fg-2);cursor:pointer;text-align:left}
+.auth .menu button:hover{background:var(--surface-2)}
+
+.scrim{position:fixed;inset:0;background:rgba(25,24,19,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity var(--t-base)}
+.scrim.on{opacity:1;pointer-events:auto}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:min(420px,calc(100% - 32px));background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--e-3);z-index:61;
+  padding:28px;opacity:0;pointer-events:none;transition:all var(--t-base) var(--ease)}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal h2{font-size:21px;font-weight:800;letter-spacing:-.03em;margin:0 0 4px}
+.modal form{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.modal .x{position:absolute;top:14px;right:14px}
+.modal .roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--fg-3);align-items:center}
+
+/* drawer C5 */
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:var(--surface);z-index:61;box-shadow:var(--e-3);transform:translateX(100%);transition:transform var(--t-slow) var(--ease);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.drawer .body{padding:20px 22px;overflow:auto;display:flex;flex-direction:column;gap:18px;font-size:13.5px}
+.drawer .eb{font-family:var(--font-mono);font-size:11.5px;color:var(--accent);letter-spacing:.06em}
+.kv{display:grid;grid-template-columns:104px 1fr;gap:8px 12px;margin:0}
+.kv dt{color:var(--fg-3);font-size:12.5px}
+.kv dd{margin:0;font-weight:500}
+.sec-t{font-size:12px;font-weight:700;color:var(--fg-3);margin:0 0 8px;letter-spacing:.02em}
+.hist{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+.hist li{position:relative;padding:0 0 14px 18px;font-size:13px}
+.hist li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong)}
+.hist li.e2::before{border-color:var(--gate-border);background:var(--gate-bg)}
+.hist li .tm{font-family:var(--font-mono);font-size:11.5px;color:var(--fg-3)}
+
+/* ---------- dashboard specifics ---------- */
+.run-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--fg-2)}
+.live i{width:8px;height:8px;border-radius:50%;background:#12B76A;box-shadow:0 0 0 4px rgba(18,183,106,.18)}
+.live.run i{background:var(--brand-500);box-shadow:0 0 0 4px rgba(58,99,238,.2);animation:pulse 1.2s infinite}
+.live.warn i{background:var(--gate-border);box-shadow:0 0 0 4px rgba(217,45,32,.15)}
+@keyframes pulse{50%{opacity:.35}}
+
+.action-zone{display:grid;gap:12px}
+.action-zone .empty{display:flex;gap:12px;align-items:center;padding:16px 18px;border-radius:var(--r-md);background:var(--ok-bg);border:1px solid var(--ok-border);color:var(--ok-fg);font-weight:600;font-size:14px}
+
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--e-1);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color var(--t-fast)}
+.kpi:hover{border-color:var(--brand-300)}
+.kpi .l{font-size:12.5px;color:var(--fg-3);font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
+.kpi .v small{font-size:13px;font-weight:600;color:var(--fg-3);margin-left:2px}
+.kpi .s{font-size:12px;color:var(--fg-3);margin-top:2px}
+.kpi.err .v{color:var(--gate-fg)} .kpi.err{border-color:var(--gate-border)}
+.kpi.warn .v{color:var(--warn-fg)}
+.kpi.e2 .v{color:var(--info-fg)}
+
+/* pipeline stepper P0 */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:8px}
+.st{position:relative;padding:0 10px 0 0}
+.st .bar{height:6px;border-radius:99px;background:var(--line-strong);margin-bottom:12px}
+.st .no{font-family:var(--font-mono);font-size:11px;color:var(--fg-3)}
+.st .nm{font-weight:700;font-size:13.5px;line-height:1.4;margin:2px 0 6px}
+.st .meta{font-size:12px;color:var(--fg-3);line-height:1.5}
+.st .tag{margin-top:8px;display:flex;gap:4px;flex-wrap:wrap}
+.st.done .bar{background:var(--brand-400)}
+.st.now .bar{background:linear-gradient(90deg,var(--brand-600) 0 55%,var(--line-strong) 55%)}
+.st.now .nm{color:var(--accent)}
+.st.blocked .bar{background:var(--gate-border)}
+.st.partial .bar{background:linear-gradient(90deg,var(--brand-400) 0 66%,var(--gate-border) 66%)}
+.st.skip .bar{background:repeating-linear-gradient(90deg,var(--line-strong) 0 6px,transparent 6px 10px)}
+.st.skip .nm{color:var(--fg-3);text-decoration:line-through}
+.st.handoff .bar{background:repeating-linear-gradient(90deg,var(--hold-border) 0 10px,var(--brand-300) 10px 20px)}
+.st.wait .nm{color:var(--fg-3)}
+.st .incl{font-family:var(--font-mono);font-size:10.5px;color:var(--hold-fg);background:var(--hold-bg);border:1px solid var(--hold-border);border-radius:4px;padding:0 5px}
+
+.cycle{display:flex;flex-direction:column;gap:12px}
+.cycle .big{font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.25}
+.cycle .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;border-top:1px dashed var(--line);padding-top:10px}
+.cycle .row span:first-child{color:var(--fg-3)}
+
+.src{display:grid;gap:10px}
+.src .it{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;align-items:center}
+.src .it.bad{border-color:var(--gate-border);background:var(--gate-bg)}
+.src .it .nm{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+.src .it .mt{grid-column:1/-1;font-size:12px;color:var(--fg-3);display:flex;gap:14px;flex-wrap:wrap}
+
+.bars{display:grid;gap:10px}
+.bars .b{display:grid;grid-template-columns:76px 1fr 46px;gap:10px;align-items:center;font-size:13px}
+.bars .b .tr{height:12px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bars .b .tr i{display:block;height:100%;background:var(--brand-500);border-radius:99px}
+.bars .b.nat .tr i{background:var(--n-400)}
+.bars .b .pri{font-size:10.5px;font-weight:700;color:var(--accent);margin-left:4px}
+
+.feed{display:flex;flex-direction:column;gap:10px}
+.feed .f{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;align-items:center;cursor:pointer;background:var(--surface);font:inherit;color:inherit;text-align:left;width:100%}
+.feed .f:hover{border-color:var(--brand-300)}
+.feed .f.new{animation:flash 1.6s var(--ease)}
+@keyframes flash{0%{background:var(--info-bg)}100%{background:var(--surface)}}
+.feed .f .t{font-weight:700;font-size:13.5px}
+.feed .f .m{grid-column:2/-1;font-size:12px;color:var(--fg-3)}
+.feed .f .cal{font-size:11.5px;color:var(--info-fg);font-weight:600}
+
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:62px 18px 1fr;gap:10px;align-items:start;padding:7px 0;font-size:13px;border-bottom:1px dashed var(--line)}
+.log li:last-child{border-bottom:0}
+.log .tm{font-family:var(--font-mono);font-size:12px;color:var(--fg-3);padding-top:1px}
+.log .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--brand-400)}
+.log .dot.g{background:var(--gate-border)} .log .dot.h{background:var(--hold-border)} .log .dot.i{background:var(--info-border)} .log .dot.n{background:var(--line-strong)}
+
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters .grow{flex:1}
+
+/* locked overlay for logged-out */
+.locknote{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--surface-2);border:1px dashed var(--line-strong);font-size:13px;color:var(--fg-2);margin-bottom:16px}
+.locknote b{color:var(--fg)}
+
+/* annotations */
+body.anno [data-anno]{outline:2px dashed #FEC84B;outline-offset:3px}
+body.anno [data-anno]::after{content:attr(data-anno);position:absolute;top:-11px;left:-11px;z-index:5;width:24px;height:24px;border-radius:50%;background:#191813;color:#FEC84B;
+  font:700 12px/24px var(--font-mono);text-align:center;box-shadow:0 0 0 2px #FEC84B}
+[data-anno]{position:relative}
+
+/* spec mode */
+.spec{max-width:1120px;margin:0 auto;padding:40px 32px 120px;display:none}
+body.mode-spec .spec{display:block}
+body.mode-spec .app{display:none}
+.spec h1{font-family:var(--font-quote);font-size:38px;line-height:1.2;letter-spacing:-.03em;margin:6px 0 12px}
+.spec h2{font-family:var(--font-quote);font-size:25px;margin:56px 0 12px;letter-spacing:-.02em;padding-top:16px;border-top:1px solid var(--line)}
+.spec h3{font-size:16px;margin:28px 0 10px}
+.spec p,.spec li{color:var(--fg-2)}
+.spec .eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--accent)}
+.spec .lede{font-size:16.5px;max-width:780px}
+.spec table.t td{white-space:normal}
+.spec .src-tag{font-family:var(--font-mono);font-size:11px;color:var(--fg-3);background:var(--surface-2);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.spec .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.spec .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--e-1)}
+.spec .card h4{margin:4px 0 6px;font-size:15px}
+.spec .card p{font-size:13px;margin:0}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.flow .n{padding:10px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line-strong);font-size:13px;font-weight:600}
+.flow .n.main{background:var(--accent-soft);border-color:var(--brand-300);color:var(--accent)}
+.flow .n.g{background:var(--gate-bg);border-color:var(--gate-border);color:var(--gate-fg)}
+.flow .a{color:var(--fg-3);font-size:12px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:flex;gap:10px;padding:11px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:13.5px}
+.chk li::before{content:"✓";flex:none;width:20px;height:20px;border-radius:5px;background:var(--ok-bg);color:var(--ok-fg);border:1px solid var(--ok-border);display:grid;place-items:center;font-size:12px;font-weight:800}
+.chk li b{white-space:nowrap;color:var(--fg)}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1280px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:1100px){
+  .c8,.c7,.c6,.c5,.c4{grid-column:span 12}
+  .pipe{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;padding-bottom:6px}
+  .spec .cards{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
+  .side .grp,.side .foot{display:none}
+  .nav{display:flex;gap:4px;overflow-x:auto}
+  .nav a{white-space:nowrap;flex:none}
+  .nav a .k{display:none}
+  .topbar{padding:0 16px;gap:10px}
+  .topbar .ctx,.topbar .y-queue{display:none}
+  main.view{padding:20px 16px 64px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec{padding:28px 16px 80px}
+  .spec h1{font-size:30px}
+  .y-gate dl,.y-gate .acts,.y-gate .state{margin-left:0}
+  .logo .full{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= DOC BAR (설계 문서 조작부) ================= -->
+<div class="docbar" role="region" aria-label="설계 문서 조작">
+  <span class="id">UC_01 · S0</span><span>정책공고 수집·실시간 DB 반영 — 화면설계</span>
+  <span class="sp"></span>
+  <div class="seg" role="group" aria-label="보기 모드">
+    <button data-mode="proto" aria-pressed="true">프로토타입</button>
+    <button data-mode="spec" aria-pressed="false">설계 명세</button>
+  </div>
+  <label title="화면 영역 번호와 설계 명세 §3 표를 대응시켜 보여 줍니다"><input type="checkbox" id="annoT"> 영역 번호</label>
+  <label>시나리오
+    <select id="scenario" aria-label="데모 시나리오">
+      <option value="sd02">SD_02 기준 — G0·G1·E2 발생</option>
+      <option value="ok">정상 완료 — 게이트 없음</option>
+      <option value="run">수집 진행 중</option>
+      <option value="a1">A1 — 변동분 없음</option>
+    </select>
+  </label>
+  <div class="seg" role="group" aria-label="테마">
+    <button data-theme-btn="auto" aria-pressed="true">자동</button><button data-theme-btn="light" aria-pressed="false">라이트</button><button data-theme-btn="dark" aria-pressed="false">다크</button>
+  </div>
+</div>
+
+<!-- ================= APP (S0 수집 파이프라인 모니터) ================= -->
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="logo"><div class="mark" aria-hidden="true">청</div><span class="full">청년정책매칭</span></div>
+    <div class="ctx">수집 파이프라인 모니터</div>
+    <div class="grow"></div>
+    <div class="y-queue" id="topQueue" data-anno="1" aria-label="큐 카운터"></div>
+    <div class="auth" id="auth" data-anno="2"></div>
+  </header>
+
+  <aside class="side">
+    <div class="grp">S0 · 운영자</div>
+    <nav class="nav" id="nav" aria-label="화면 이동">
+      <a data-view="dash" aria-current="page"><span class="k">S0-1</span>대시보드</a>
+      <a data-view="list"><span class="k">S0-2</span>수집 현황</a>
+      <a data-view="change"><span class="k">S0-3</span>급변·마감 이력</a>
+      <a data-view="log"><span class="k">S0-4</span>로그·게이트 이력</a>
+      <a data-view="source"><span class="k">S0-5</span>수집 대상·규칙</a>
+    </nav>
+    <div class="foot">P0 공고 수집·정형화<br>UC1 «include» UC2<br>모듈 M01 · 게이트 M00<br><span class="ex">예시 데이터</span></div>
+  </aside>
+
+  <main class="view" id="view" tabindex="-1"></main>
+</div>
+
+<!-- ================= SPEC (설계 명세) ================= -->
+<article class="spec" id="spec">
+  <div class="eyebrow">UC_01 · Screen Design Spec</div>
+  <h1>정책공고 수집·실시간 DB 반영<br>화면 구성과 UI/UX</h1>
+  <p class="lede">UC1은 고객 응대 밖에서 계속 도는 배치 작업입니다(SD_01 P0). 그래서 화면의 일은 "작업을 시키는 것"이 아니라 <b>지금 파이프라인이 건강한지, 사람이 손댈 곳이 어디인지</b>를 운영자에게 빨리 알려 주는 것입니다. 이 문서는 SD_02 §4의 S0 와이어프레임을 SD_05 스타일가이드로 구체화하고, 첫 화면 대시보드와 로그인 흐름을 더했습니다.</p>
+
+  <div class="cards" style="margin-top:24px">
+    <div class="card"><span class="src-tag">주액터</span><h4>수집 스케줄러 → 운영자 뷰</h4><p>주액터는 시스템(스케줄러)이므로 사람이 보는 화면은 운영자 감시 뷰입니다 (SD_02 §2-1 [추론]).</p></div>
+    <div class="card"><span class="src-tag">핵심 질문</span><h4>"지금 손댈 것이 있나?"</h4><p>활성 게이트(v_open_gate)를 첫 화면 맨 위에 두고, 없으면 "조치 필요 없음"을 명시합니다.</p></div>
+    <div class="card"><span class="src-tag">방화벽</span><h4>G1이 P2로 새지 않게</h4><p>미검증 룰셋은 [DB 자동 반영]을 잠그고, 해제는 전문가에게 «요청»으로만 보냅니다.</p></div>
+  </div>
+
+  <h2>§1 근거와 범위</h2>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>항목</th><th>내용</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>유스케이스</td><td>UC1 정책공고 수집·실시간 DB 반영 (우선순위 High)</td><td><span class="src-tag">UC_01</span></td></tr>
+      <tr><td>프로세스 단계</td><td>P0 0.1 대상 로드 · 0.2 요청·수신 · 0.3 신규·변동 식별 · 0.7 DB 반영. 0.4–0.6(UC2)은 «include» 인계로 표시만</td><td><span class="src-tag">SD_01 §3 · §11-1</span></td></tr>
+      <tr><td>게이트·예외</td><td>G0(=E1 응답 실패) 차단 · A1 변동 없음(로그만) · E2 급변 우선 반영 · G1은 UC2 소관이나 S0에 표기</td><td><span class="src-tag">SD_01 §10 · SD_02 §12</span></td></tr>
+      <tr><td>업무규칙</td><td>BR-COL-01 충남·대전·세종 우선 + 전국 / BR-COL-02 조기 마감·예산 소진 실시간 반영</td><td><span class="src-tag">UC_01 §6</span></td></tr>
+      <tr><td>데이터</td><td>data_source · policy · announcement_doc · deadline_history(M01 쓰기) / eligibility_ruleset(M02, 읽기) / gate_event(M00, 읽기) / 뷰 v_collection_queue · v_open_gate</td><td><span class="src-tag">SD_03 §5·§8·§11 · SD_04 §3</span></td></tr>
+      <tr><td>인계</td><td>P0→P3 마감 이력·변동 이벤트(캘린더 갱신 유발) / P0→P2 룰셋(검증 상태 포함)</td><td><span class="src-tag">SD_01 §9</span></td></tr>
+      <tr><td>스타일</td><td>SD_05 v1.0 토큰·컴포넌트(C1 큐 카운터, C2 차단 블록, C3 배지, C4 비활성 버튼, C5 드로어, C6 요청, C7 마스킹)를 그대로 사용</td><td><span class="src-tag">SD_05</span></td></tr>
+    </tbody></table></div>
+
+  <h2>§2 화면 목록과 흐름</h2>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>화면 ID</th><th>명칭</th><th>목적</th><th>주요 데이터</th><th>로그인 전</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">HOME</td><td>로그인 (우측 상단 모달)</td><td>역할 확인 후 역할별 화면으로 분기</td><td>app_user</td><td>—</td></tr>
+      <tr><td class="mono">S0-1</td><td><b>대시보드 (초기 화면)</b></td><td>파이프라인 상태·조치 필요 항목을 한눈에</td><td>v_collection_queue · v_open_gate · 최근 실행 집계</td><td>열람 가능 · 조치 잠금</td></tr>
+      <tr><td class="mono">S0-2</td><td>수집 현황</td><td>공고별 수집·검증 상태 조회, 필터</td><td>policy · announcement_doc · eligibility_ruleset</td><td>로그인 필요</td></tr>
+      <tr><td class="mono">S0-3</td><td>급변·마감 이력</td><td>E2 급변과 마감 변경 이력(append-only) 확인</td><td>deadline_history</td><td>로그인 필요</td></tr>
+      <tr><td class="mono">S0-4</td><td>로그·게이트 이력</td><td>실행 로그(A1 포함), G0/G1 발생·해제 이력</td><td>gate_event · 수집 로그</td><td>로그인 필요</td></tr>
+      <tr><td class="mono">S0-5</td><td>수집 대상·규칙</td><td>사전조건(대상 목록·수집 규칙) 확인</td><td>data_source</td><td>로그인 필요</td></tr>
+      <tr><td class="mono">C5</td><td>공고 상세 드로어</td><td>화면 전환 없이 원문 판본·룰셋·마감 이력 확인</td><td>announcement_doc · eligibility_ruleset · deadline_history · gate_event</td><td>—</td></tr>
+    </tbody></table></div>
+  <h3>화면 흐름</h3>
+  <div class="flow">
+    <span class="n">우측 상단 로그인</span><span class="a">→ 역할 판별 →</span>
+    <span class="n main">S0-1 대시보드</span><span class="a">→ KPI·큐 클릭 →</span>
+    <span class="n">S0-2 수집 현황 (필터 적용)</span><span class="a">→ 행 클릭 →</span>
+    <span class="n">C5 상세 드로어</span>
+    <span class="a" style="flex-basis:100%;height:0"></span>
+    <span class="n g">G0 블록</span><span class="a">→ 장애 로그 →</span><span class="n">S0-4</span>
+    <span class="n g">G1 블록</span><span class="a">→ 검수 요청 보내기 →</span><span class="n">S6 검수 워크벤치 (전문가)</span>
+    <span class="n">E2 급변 피드</span><span class="a">→</span><span class="n">S0-3</span><span class="a">→ P0→P3 인계 →</span><span class="n">S5 캘린더 갱신</span>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:10px">운영자가 아닌 계정으로 로그인하면 HOME 역할 분기에 따라 S1(청년)·S6(전문가)·S7(제휴사)로 이동합니다 (SD_02 §2-2). 이 프로토타입은 운영자 경로만 그립니다.</p>
+
+  <h2>§3 대시보드(S0-1) 영역별 설계</h2>
+  <p>프로토타입에서 <b>영역 번호</b>를 켜면 아래 번호가 화면 위에 표시됩니다. 배치는 <b>조치 → 상태 → 원인 → 기록</b> 순서로, 위에서 아래로 갈수록 급하지 않은 정보입니다.</p>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>#</th><th>영역</th><th>내용</th><th>데이터 바인딩</th><th>UX 의도</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>상단 큐 카운터</td><td>미검증·수집 실패 건수 (클릭 시 S0-2 필터)</td><td>v_collection_queue.unverified_cnt · failed_cnt</td><td>모든 화면에서 적체량 상시 노출, 0이면 흐리게</td><td><span class="src-tag">U7 · SD_02 §2-3</span></td></tr>
+      <tr><td>2</td><td>로그인 (우측 상단)</td><td>로그아웃: [로그인] / 로그인: 마스킹 이메일 + 역할 칩 + 메뉴</td><td>app_user</td><td>관례 위치, 식별값 마스킹</td><td><span class="src-tag">U6 · C7</span></td></tr>
+      <tr><td>3</td><td>실행 헤더</td><td>최근 실행 상태(정상/진행 중/차단 발생), 시작·종료 시각</td><td>최근 실행 로그</td><td>첫 문장으로 상태 요약</td><td><span class="src-tag">UC1 기본 1</span></td></tr>
+      <tr><td>4</td><td>조치 필요 영역</td><td>활성 게이트 블록(G0·G1). 없으면 초록 "조치 필요 없음"</td><td>v_open_gate</td><td>사라지지 않는 벽, 가장 위</td><td><span class="src-tag">U1 · U4 · SD_02 §4-1</span></td></tr>
+      <tr><td>5</td><td>KPI 타일 6종</td><td>수신 · 신규 · 변동 · 급변 우선 반영 · 수집 실패 · 추출 보류</td><td>announcement_doc · deadline_history · eligibility_ruleset (이번 주기)</td><td>타일 클릭 = 해당 목록으로 이동</td><td><span class="src-tag">UC1 기본 3 · E2</span></td></tr>
+      <tr><td>6</td><td>파이프라인 진행</td><td>P0 5단계 진행 막대, 단계별 게이트·예외 표시, UC2 구간은 «include» 인계 표시</td><td>최근 실행 단계 상태</td><td>막힌 지점이 어디인지 공간적으로</td><td><span class="src-tag">SD_01 §3-1 · U7</span></td></tr>
+      <tr><td>7</td><td>수집 주기</td><td>다음 주기·최근 실행. 주기 수치는 <span class="tbd">확인 필요</span> 표기</td><td>운영 설정</td><td>지어내지 않음, 미확정 명시</td><td><span class="src-tag">UC1 트리거 · SD_01 §11-3</span></td></tr>
+      <tr><td>8</td><td>출처별 상태</td><td>온통청년·보조금24·공공데이터포털 응답 결과, 마지막 성공</td><td>data_source · announcement_doc.collect_status</td><td>G0 출처는 적색 카드</td><td><span class="src-tag">UC1 부액터 · G0</span></td></tr>
+      <tr><td>9</td><td>지역 분포</td><td>충남·대전·세종(우선) + 전국 수집 건수</td><td>policy.region</td><td>BR-COL-01 우선순위 시각화</td><td><span class="src-tag">BR-COL-01</span></td></tr>
+      <tr><td>10</td><td>급변 감지 피드</td><td>조기 마감·예산 소진, 변경 전→후 D-Day, 캘린더 갱신 유발 여부</td><td>deadline_history (prev_deadline_date)</td><td>P3 인계가 끊기지 않았음을 확인</td><td><span class="src-tag">E2 · BR-COL-02 · SD_01 §9</span></td></tr>
+      <tr><td>11</td><td>최근 수집 공고</td><td>정책ID·출처·지역·수집 상태·검증·신뢰도, 행 클릭 → C5</td><td>policy · announcement_doc · eligibility_ruleset</td><td>상태를 값에 붙임</td><td><span class="src-tag">U2 · SD_02 §4-2</span></td></tr>
+      <tr><td>12</td><td>실행 로그</td><td>이번 주기 단계별 타임라인(A1이면 "로그만 기록")</td><td>수집 로그 · gate_event</td><td>사후 원인 추적</td><td><span class="src-tag">UC1 A1 · E1</span></td></tr>
+    </tbody></table></div>
+
+  <h2>§4 상호작용</h2>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>조작</th><th>동작</th><th>로그인 전</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>[로그인]</td><td>모달 → 이메일·비밀번호 → 역할 판별 → 화면 유지(운영자) 또는 역할 분기</td><td>—</td><td><span class="src-tag">SD_02 HOME</span></td></tr>
+      <tr><td>큐 카운터·KPI 클릭</td><td>S0-2 수집 현황으로 이동하며 해당 필터 적용</td><td>로그인 유도</td><td><span class="src-tag">U7</span></td></tr>
+      <tr><td>G0 [다음 주기로 연기 (자동)]</td><td>버튼이 아닌 <b>자동 상태 표시</b> — 사람이 누를 일이 아님을 드러냄</td><td>표시만</td><td><span class="src-tag">UC1 E1 · G0</span></td></tr>
+      <tr><td>G0 [장애 로그]</td><td>S0-4로 이동, 해당 gate_event 강조</td><td>잠금(권한)</td><td><span class="src-tag">UC1 E1</span></td></tr>
+      <tr><td>G1 [검수 요청 보내기]</td><td>UC8 검수 큐 등록 → 블록이 "요청 전송됨" 점선 상태로 바뀌고 계속 남음, [요청 취소]로 전환</td><td>잠금(권한)</td><td><span class="src-tag">UC2 E1·E2 · C6</span></td></tr>
+      <tr><td>G1 [DB 자동 반영]</td><td><b>항상 잠금</b> — 사유 문구는 블록 사유와 동일</td><td>잠금</td><td><span class="src-tag">BR-EXT-02 · SD_02 §12 규칙 2</span></td></tr>
+      <tr><td>공고 행 / 급변 항목 클릭</td><td>C5 상세 드로어: 원문 판본·룰셋·마감 이력·게이트 이력</td><td>잠금(권한)</td><td><span class="src-tag">U6 · C5</span></td></tr>
+      <tr><td>수집 주기 편집</td><td>잠금 — 운영 정책 확정 전</td><td>잠금</td><td><span class="src-tag">SD_01 §11-3</span></td></tr>
+    </tbody></table></div>
+  <p class="muted" style="font-size:13px">"지금 수집 실행" 같은 수동 실행 버튼은 두지 않았습니다. UC1의 트리거는 수집 주기 도래뿐이고, 원천에 없는 기능은 추가하지 않습니다 (SD_02 §1-1 근거 규율).</p>
+
+  <h2>§5 상태 전이와 화면 표현</h2>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>상태</th><th>실행 헤더</th><th>조치 영역</th><th>파이프라인</th><th>KPI·로그</th></tr></thead>
+    <tbody>
+      <tr><td><b>수집 중</b></td><td><span class="y-badge info">수집 중</span> 파란 점 깜빡임</td><td>이전 주기 미해제 게이트 유지</td><td>현재 단계 막대 부분 채움</td><td>집계 "진행 중" 표기, 로그 실시간 추가</td></tr>
+      <tr><td><b>정상 완료</b></td><td><span class="y-badge ok">정상 완료</span></td><td>"조치 필요 없음" 초록 박스</td><td>5단계 모두 채움</td><td>실패 0 타일 흐리게</td></tr>
+      <tr><td><b>G0 연기</b></td><td><span class="y-badge gate">차단 발생</span></td><td>G0 블록 (자동 재개 표시)</td><td>0.2 부분 실패 막대(적색 구간)</td><td>실패 타일 적색, 로그에 재시도 소진</td></tr>
+      <tr><td><b>G1 보류</b></td><td><span class="y-badge gate">차단 발생</span></td><td>G1 블록 (요청 보내기)</td><td>UC2 인계 구간에 G1 태그</td><td>추출 보류 타일 warn</td></tr>
+      <tr><td><b>A1 변동 없음</b></td><td><span class="y-badge ok">정상 완료</span></td><td>info 안내 "변동분 없음 — 로그만 기록"</td><td>0.3 이후 단계 점선(생략)</td><td>신규·변동 0, 로그 1줄</td></tr>
+      <tr><td><b>E2 급변</b></td><td>변화 없음</td><td>—(벽이 아님)</td><td>0.7에 "우선 반영" 태그</td><td>급변 피드 맨 위 + 캘린더 갱신 유발 표기</td></tr>
+    </tbody></table></div>
+  <p class="muted" style="font-size:13px">E2는 차단이 아니라 <b>우선 처리 이벤트</b>이므로 적색 블록이 아닌 info 색 피드로 표현합니다. A1도 오류가 아니므로 폴백·차단 블록을 쓰지 않습니다 (SD_05 §08 피드백 계층).</p>
+
+  <h2>§6 로그인 설계</h2>
+  <ul class="chk">
+    <li><b>위치</b>우측 상단 고정. 로그아웃 상태에서는 primary 작은 버튼 [로그인], 로그인 후에는 마스킹 이메일(<span class="y-mask">op***@***.kr</span>)·역할 칩·아바타로 바뀝니다.</li>
+    <li><b>로그인 전 열람</b>대시보드는 볼 수 있지만 조치 버튼은 C4 잠금 + "권한 · 운영자 로그인 후 사용할 수 있어요" 사유를 함께 보여 줍니다. 상세 화면(S0-2~5)은 메뉴에 자물쇠가 붙고, 누르면 로그인 모달이 열립니다.</li>
+    <li><b>권한 잠금과 게이트 구분</b>권한 잠금은 회색 사유("권한 ·"), 게이트 잠금은 적색 사유("잠김 ·")로 구분합니다. 로그인은 업무 게이트(G0–G5)가 아니므로 차단 블록을 쓰지 않습니다.</li>
+    <li><b>오류</b>자격 증명 오류는 토스트가 아니라 입력란 아래에 고정된 문구로 보여 주고, 포커스를 첫 오류 필드로 옮깁니다.</li>
+    <li><b>제출 버튼</b>필수값이 비어 있으면 aria-disabled + 사유. placeholder 예시 문구는 넣지 않습니다(SD_05 입력 규칙).</li>
+    <li><b>성공</b>비차단 성공 통지이므로 토스트 1회 "로그인했어요"가 허용됩니다. 포커스는 원래 누르려던 조치 버튼으로 돌아갑니다.</li>
+    <li><b>로그아웃</b>메뉴에서 즉시 로그아웃. 진행 중이던 필터·화면 위치는 유지합니다(SD_02 §13 전역 실패 규칙과 같은 보존 원칙).</li>
+  </ul>
+
+  <h2>§7 스타일가이드 일관성 점검</h2>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>SD_05 규칙</th><th>이 화면에서의 적용</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td>U1 게이트는 사라지지 않는 벽</td><td>G0·G1은 C2 블록, 토스트 미사용, 요청 후에도 점선 블록으로 유지</td><td>✓</td></tr>
+      <tr><td>U2 상태는 값 옆에</td><td>표의 각 행에 수집 상태·검증 배지, 신뢰도 수치 옆 배지</td><td>✓</td></tr>
+      <tr><td>U4 남의 권한은 «요청»</td><td>G1 [검수 요청 보내기] = request 스타일, 직접 해제 버튼 없음</td><td>✓</td></tr>
+      <tr><td>U5 벽은 실선, 우회는 점선</td><td>UC1에는 폴백 경로가 없어 폴백 블록 미사용. 생략 단계(A1)는 점선 막대</td><td>✓</td></tr>
+      <tr><td>U6 마스킹·출처</td><td>로그인 이메일 마스킹, § 근거 칩 → C5 드로어</td><td>✓</td></tr>
+      <tr><td>U7 큐 카운터</td><td>여정형이 아니므로 진행 레일 대신 상단 큐 카운터</td><td>✓</td></tr>
+      <tr><td>컬러 의미 전용</td><td>적색=G0/G1, warn=검증 필요·추출 보류, info=E2 급변, 브랜드=진행</td><td>✓</td></tr>
+      <tr><td>타이포·ID</td><td>Pretendard, 정책·게이트 ID는 JetBrains Mono, 숫자 tabular-nums</td><td>✓</td></tr>
+      <tr><td>그리드</td><td>데스크톱 퍼스트 12컬럼, 860px 이하에서 1열·가로 스크롤 내비</td><td>✓</td></tr>
+      <tr><td>접근성</td><td>aria-disabled + aria-describedby, 블록 role="alert", 드로어·모달 포커스 트랩·Esc</td><td>✓</td></tr>
+    </tbody></table></div>
+
+  <h2>§8 미확정 — L2에서 확정</h2>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>항목</th><th>화면 처리</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>수집 주기 수치</td><td>"다음 주기" 시각 자리에 <span class="tbd">확인 필요</span>, 편집 잠금</td><td><span class="src-tag">UC1 트리거 · SD_01 §11-3</span></td></tr>
+      <tr><td>재시도 횟수·간격</td><td>"재시도 소진"으로만 표기, 횟수 미표시</td><td><span class="src-tag">UC1 E1 (수치 없음)</span></td></tr>
+      <tr><td>추출 신뢰도 임계값</td><td>신뢰도 수치는 표시하되 임계선·색 기준 미표시</td><td><span class="src-tag">SD_02 §14</span></td></tr>
+      <tr><td>운영자 액터 정의·권한 범위</td><td>로그인 후 역할 칩 "운영자"로 가정</td><td><span class="src-tag">SD_02 §14 [추론]</span></td></tr>
+      <tr><td>인증 방식(SSO·2단계 인증 등)</td><td>이메일·비밀번호 기본형만 표현</td><td>원천 부재</td></tr>
+    </tbody></table></div>
+  <p class="muted" style="font-size:12.5px;margin-top:20px">프로토타입의 정책명·건수·시각은 상태 표현을 보여 주기 위한 <b>예시 데이터</b>입니다. 정책ID(POL-2026-0412·0418·0421)와 게이트 문구는 SD_02 §4 와이어프레임과 같게 맞췄습니다.</p>
+</article>
+
+<!-- ================= OVERLAYS ================= -->
+<div class="scrim" id="scrim"></div>
+
+<div class="modal" id="login" role="dialog" aria-modal="true" aria-labelledby="loginT">
+  <button class="y-btn ghost xs x" data-close aria-label="닫기">✕</button>
+  <div class="mark" aria-hidden="true" style="margin-bottom:14px">청</div>
+  <h2 id="loginT">로그인</h2>
+  <p class="muted" style="margin:0;font-size:13.5px">역할에 맞는 화면으로 바로 이어 드려요.</p>
+  <form id="loginForm" novalidate>
+    <div class="y-field"><label for="lEmail">이메일</label><input class="y-input" id="lEmail" type="email" autocomplete="username" aria-describedby="lEmailE"><span class="y-help" id="lEmailE"></span></div>
+    <div class="y-field"><label for="lPw">비밀번호</label><input class="y-input" id="lPw" type="password" autocomplete="current-password" aria-describedby="lPwE"><span class="y-help" id="lPwE"></span></div>
+    <div id="loginErr" role="alert"></div>
+    <div><button class="y-btn primary block" id="lSubmit" type="submit" aria-disabled="true" aria-describedby="lWhy">로그인</button><span class="y-why perm" id="lWhy" style="text-align:center">이메일과 비밀번호를 입력해 주세요</span></div>
+  </form>
+  <div class="roles">로그인 후 이동: <span class="y-badge info">운영자 → S0</span><span class="y-badge neutral">전문가 → S6</span><span class="y-badge neutral">제휴사 → S7</span><span class="y-badge neutral">청년 → S1</span></div>
+  <p class="y-help" style="margin:12px 0 0">프로토타입: 아무 이메일 형식과 4자 이상 비밀번호로 로그인됩니다. 비밀번호 <span class="mono">wrong</span> 입력 시 오류 상태를 볼 수 있어요.</p>
+</div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drT" aria-hidden="true">
+  <header><div><div class="eb" id="drEb">C5 · 공고 상세</div><h3 id="drT" style="margin:4px 0 0;font-size:18px;letter-spacing:-.02em"></h3></div><button class="y-btn ghost xs" data-close aria-label="닫기">✕</button></header>
+  <div class="body" id="drBody"></div>
+</aside>
+
+<div class="toast-wrap" id="toast"><div class="y-toast" id="toastMsg"></div></div>
+
+<script>
+(function(){
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= DATA (예시) ================= */
+const SOURCES=[
+  {id:1,name:'온통청년',type:'온통청년'},
+  {id:2,name:'보조금24',type:'보조금24'},
+  {id:3,name:'공공데이터포털',type:'공공데이터포털'}
+];
+// 공고: collect=수집완료|수집실패|수집중, ver=검증됨|검증필요|보류|null, chg=신규|변동|null
+const POLICIES=[
+  {id:'POL-2026-0412',title:'천안 청년월세 지원',src:'온통청년',region:'충남',city:'천안시',file:'HWP',rev:2,collect:'수집완료',ver:'보류',conf:.62,rsv:3,chg:'변동',at:'03:05',dl:'2026-10-22',
+    hist:[{t:'신규',d:'2026-10-29',p:null,at:'2026-09-30 03:04'},{t:'조기마감',d:'2026-10-22',p:'2026-10-29',at:'2026-10-17 03:06',e2:1,rate:null}]},
+  {id:'POL-2026-0418',title:'청년도약계좌',src:'보조금24',region:'전국',file:'PDF',rev:1,collect:'수집완료',ver:'검증됨',conf:.95,rsv:1,chg:null,at:'03:02',dl:'2026-10-29',hist:[{t:'신규',d:'2026-10-29',p:null,at:'2026-09-12 03:02'}]},
+  {id:'POL-2026-0421',title:'세종 청년 문화패스',src:'공공데이터포털',region:'세종',file:'PDF',rev:1,collect:'수집실패',ver:null,conf:null,rsv:null,chg:null,at:'03:03',dl:null,hist:[]},
+  {id:'POL-2026-0425',title:'대전 청년내일저축',src:'온통청년',region:'대전',file:'HWP',rev:1,collect:'수집완료',ver:'검증됨',conf:.91,rsv:1,chg:'신규',at:'03:01',dl:'2026-11-14',hist:[{t:'신규',d:'2026-11-14',p:null,at:'2026-10-17 03:04'}]},
+  {id:'POL-2026-0427',title:'세종 청년 주거안정 이자지원',src:'보조금24',region:'세종',file:'PDF',rev:1,collect:'수집완료',ver:'검증필요',conf:.78,rsv:1,chg:'신규',at:'03:02',dl:'2026-11-30',hist:[{t:'신규',d:'2026-11-30',p:null,at:'2026-10-17 03:04'}]},
+  {id:'POL-2026-0430',title:'충남 청년 구직활동지원금',src:'온통청년',region:'충남',file:'HWP',rev:1,collect:'수집완료',ver:'검증됨',conf:.93,rsv:2,chg:'변동',at:'03:01',dl:'2026-10-20',
+    hist:[{t:'신규',d:'2026-11-10',p:null,at:'2026-09-01 03:01'},{t:'예산소진',d:'2026-10-20',p:'2026-11-10',at:'2026-10-17 03:06',e2:1,rate:96.5}]},
+  {id:'POL-2026-0433',title:'청년주택드림청약',src:'보조금24',region:'전국',file:'PDF',rev:1,collect:'수집완료',ver:'검증됨',conf:.97,rsv:1,chg:null,at:'03:02',dl:'2026-11-16',hist:[{t:'신규',d:'2026-11-16',p:null,at:'2026-08-20 03:02'}]},
+  {id:'POL-2026-0436',title:'아산 청년 창업 공간 지원',src:'온통청년',region:'충남',city:'아산시',file:'HWP',rev:1,collect:'수집완료',ver:'검증됨',conf:.89,rsv:1,chg:'신규',at:'03:01',dl:'2026-12-05',hist:[{t:'신규',d:'2026-12-05',p:null,at:'2026-10-17 03:04'}]},
+  {id:'POL-2026-0439',title:'대전 청년 월세 한시 특별지원',src:'온통청년',region:'대전',file:'HWP',rev:3,collect:'수집완료',ver:'보류',conf:.55,rsv:4,chg:'변동',at:'03:01',dl:'2026-11-08',
+    hist:[{t:'신규',d:'2026-11-08',p:null,at:'2026-09-20 03:01'},{t:'수정공고',d:'2026-11-08',p:'2026-11-08',at:'2026-10-17 03:05'}]},
+  {id:'POL-2026-0441',title:'세종 청년 마음건강 바우처',src:'보조금24',region:'세종',file:'PDF',rev:1,collect:'수집완료',ver:'검증됨',conf:.92,rsv:1,chg:'신규',at:'03:02',dl:'2026-12-20',hist:[{t:'신규',d:'2026-12-20',p:null,at:'2026-10-17 03:04'}]},
+  {id:'POL-2026-0444',title:'청년 국가기술자격 응시료 지원',src:'보조금24',region:'전국',file:'PDF',rev:1,collect:'수집완료',ver:'검증됨',conf:.96,rsv:1,chg:'신규',at:'03:02',dl:'2026-12-31',hist:[{t:'신규',d:'2026-12-31',p:null,at:'2026-10-17 03:04'}]}
+];
+const TODAY=new Date('2026-10-17T09:00:00');
+const dday=d=>d?Math.round((new Date(d+'T00:00:00')-new Date('2026-10-17T00:00:00'))/864e5):null;
+
+/* 시나리오 — 같은 데이터로 상태 표현만 바꿈 */
+const SCN={
+  sd02:{label:'차단 발생',kind:'gate',start:'03:00',end:'03:07',g0:true,g1:true,e2:true,a1:false,running:false,
+    kpi:{recv:222,neo:6,chg:3,e2:2,fail:1,hold:2},queue:{unv:12,fail:1}},
+  ok:{label:'정상 완료',kind:'ok',start:'03:00',end:'03:06',g0:false,g1:false,e2:true,a1:false,running:false,
+    kpi:{recv:241,neo:6,chg:3,e2:2,fail:0,hold:0},queue:{unv:10,fail:0}},
+  run:{label:'수집 중',kind:'run',start:'09:00',end:null,g0:false,g1:true,e2:false,a1:false,running:true,
+    kpi:{recv:131,neo:2,chg:1,e2:0,fail:0,hold:0},queue:{unv:12,fail:1}},
+  a1:{label:'정상 완료',kind:'ok',start:'03:00',end:'03:02',g0:false,g1:false,e2:false,a1:true,running:false,
+    kpi:{recv:219,neo:0,chg:0,e2:0,fail:0,hold:0},queue:{unv:10,fail:0}}
+};
+
+/* ================= STATE ================= */
+const S={view:'dash',auth:null,scn:'sd02',g1Sent:false,filter:'all',srcF:'all',regF:'all',q:'',pendingAction:null,highlightGate:null};
+
+/* ================= UTIL ================= */
+let lastFocus=null;
+function toast(m){$('#toastMsg').textContent=m;const t=$('#toast');t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)}
+function verBadge(v){
+  if(!v) return '<span class="muted">—</span>';
+  const m={'검증됨':['ok','검증됨'],'검증필요':['warn','검증 필요'],'보류':['hold','보류']}[v];
+  return `<span class="y-badge ${m[0]}">${m[1]}</span>`;
+}
+function colBadge(c){
+  return {'수집완료':'<span class="y-badge neutral">수집완료</span>','수집실패':'<span class="y-badge gate"><i>G0</i> 수집실패</span>','수집중':'<span class="y-badge info">수집중</span>'}[c];
+}
+function ddayChip(d,prev){
+  const n=dday(d); if(n===null) return '<span class="muted">—</span>';
+  const cls=n<=3?'urgent':n<=7?'soon':'';
+  const was=prev?`<span class="was">D-${dday(prev)}</span>`:'';
+  return `<span class="y-dday ${cls} ${prev?'changed':''}">${was}D-${n}</span>`;
+}
+const authed=()=>!!S.auth;
+function lockBtn(label,cls='sm',id=''){ // 권한 잠금 버튼
+  const wid='w'+Math.random().toString(36).slice(2,7);
+  return `<span><button class="y-btn ${cls}" aria-disabled="true" aria-describedby="${wid}" data-need-login>${label}</button><span class="y-why perm" id="${wid}">운영자 로그인 후 사용할 수 있어요</span></span>`;
+}
+
+/* ================= TOP: queue + auth ================= */
+function renderTop(){
+  const q=SCN[S.scn].queue;
+  $('#topQueue').innerHTML=
+    `<button class="q ${q.unv?'alert':'zero'}" data-go="list" data-f="hold" title="v_collection_queue.unverified_cnt">미검증 <b>${q.unv}</b></button>`+
+    `<button class="q ${q.fail?'err':'zero'}" data-go="list" data-f="fail" title="v_collection_queue.failed_cnt">수집 실패 <b>${q.fail}</b></button>`;
+  const a=$('#auth');
+  if(!authed()){
+    a.innerHTML=`<button class="y-btn primary sm" id="loginBtn">로그인</button>`;
+  }else{
+    a.innerHTML=`<button class="who" id="whoBtn" aria-haspopup="menu" aria-expanded="false"><span class="y-mask">${esc(S.auth.masked)}</span><span class="role">운영자</span><span class="av" aria-hidden="true">운</span></button>
+      <div class="menu" role="menu"><div class="me"><b>운영자 계정</b><span class="y-mask">${esc(S.auth.masked)}</span><div class="muted" style="font-size:12px;margin-top:6px">권한: S0 수집 파이프라인 모니터</div></div>
+      <button role="menuitem" data-go="source">수집 대상·규칙</button><button role="menuitem" id="logoutBtn">로그아웃</button></div>`;
+  }
+  // nav locks
+  $$('#nav a').forEach(n=>{
+    n.querySelector('.lock')?.remove(); n.querySelector('.cnt')?.remove();
+    if(n.dataset.view!=='dash' && !authed()) n.insertAdjacentHTML('beforeend','<span class="lock" aria-label="로그인 필요">🔒</span>');
+    if(n.dataset.view==='log' && authed() && openGates().length) n.insertAdjacentHTML('beforeend',`<span class="cnt">${openGates().length}</span>`);
+  });
+}
+function openGates(){
+  const sc=SCN[S.scn], g=[];
+  if(sc.g0) g.push({code:'G0',subj:'POL-2026-0421',type:'policy',reason:'공공데이터원 응답 타임아웃 (재시도 소진)',raised:'2026-10-17 03:03',actor:'수집 스케줄러 (다음 주기 자동 재개)'});
+  if(sc.g1){ g.push({code:'G1',subj:'POL-2026-0412',type:'ruleset',reason:'추출 신뢰도 임계 미달 · 자동 룰셋화 보류',raised:'2026-10-17 03:05',actor:'행정 전문가'});
+             g.push({code:'G1',subj:'POL-2026-0439',type:'ruleset',reason:'추출 신뢰도 임계 미달 · 자동 룰셋화 보류',raised:'2026-10-17 03:05',actor:'행정 전문가'}); }
+  return g;
+}
+
+/* ================= VIEWS ================= */
+function viewDash(){
+  const sc=SCN[S.scn], k=sc.kpi;
+  const live=sc.running?'run':sc.kind==='gate'?'warn':'';
+  const headBadge=sc.running?'<span class="y-badge info">수집 중</span>':sc.kind==='gate'?'<span class="y-badge gate">차단 발생</span>':'<span class="y-badge ok">정상 완료</span>';
+  const lockNote=authed()?'':`<div class="locknote"><span aria-hidden="true">🔒</span><div><b>열람 모드</b> — 현황은 볼 수 있지만 검수 요청·장애 로그·공고 상세는 운영자 로그인 후 사용할 수 있어요.</div><button class="y-btn outline xs" data-open-login style="margin-left:auto">로그인</button></div>`;
+
+  // action zone
+  let az='';
+  if(sc.g0){
+    az+=`<div class="y-gate" role="alert" id="gateG0">
+      <div class="hd"><span class="ic" aria-hidden="true">!</span><div class="ttl"><span class="gid">G0</span>외부 응답 실패 — POL-2026-0421 · 공공데이터포털</div></div>
+      <dl><dt>사유</dt><dd>공공데이터원 응답 타임아웃 (재시도 소진) · UC1 E1</dd><dt>해제</dt><dd>다음 주기 자동 재개 · 공공데이터원 복구</dd></dl>
+      <div class="acts"><span class="auto">다음 주기로 연기 (자동)</span>${authed()?'<button class="y-btn outline sm" data-go="log" data-gate="G0">장애 로그</button>':lockBtn('장애 로그','sm')}</div></div>`;
+  }
+  if(sc.g1){
+    const sent=S.g1Sent;
+    az+=`<div class="y-gate ${sent?'sent':''}" role="alert" id="gateG1">
+      <div class="hd"><span class="ic" aria-hidden="true">!</span><div class="ttl"><span class="gid">G1</span>추출 미검증 — POL-2026-0412 외 1건</div></div>
+      <div class="state">요청 전송됨 · 행정 전문가 판정 대기 (UC8 검수 큐)</div>
+      <dl><dt>사유</dt><dd>추출 신뢰도 임계 미달 · 자동 룰셋화 보류 (UC2 E2)</dd><dt>해제</dt><dd>행정 전문가 검수 판정 (타 역할)</dd></dl>
+      <div class="acts">
+        ${authed()?`<button class="y-btn request sm" id="g1Req">${sent?'요청 취소':'검수 요청 보내기'}</button>`:lockBtn('검수 요청 보내기','sm')}
+        <span><button class="y-btn sm" aria-disabled="true" aria-describedby="g1why">DB 자동 반영</button><span class="y-why" id="g1why">추출 신뢰도 임계 미달 · 자동 룰셋화 보류</span></span>
+        <button class="y-evi" data-policy="POL-2026-0412">근거 보기</button>
+      </div></div>`;
+  }
+  if(sc.a1){
+    az+=`<div class="y-notice"><b>이번 주기에는 신규·변동 공고가 없어요</b>자격요건 추출(UC2)을 건너뛰고 수집 로그만 기록했어요. (UC1 A1)</div>`;
+  }
+  if(!sc.g0&&!sc.g1){
+    az=`<div class="empty"><span aria-hidden="true">✓</span>지금 조치가 필요한 항목이 없어요.</div>`+az;
+  }
+
+  // pipeline
+  const P=[
+    {no:'0.1',nm:'수집 개시·대상 로드',meta:'출처 3곳 · 충남·대전·세종 우선',st:'done'},
+    {no:'0.2',nm:'공고 목록 요청·수신',meta:sc.g0?'2/3 출처 성공 · 1곳 재시도 소진':sc.running?'2/3 출처 수신 완료':'3/3 출처 성공',st:sc.g0?'partial':sc.running?'now':'done',tag:sc.g0?'<span class="y-badge gate"><i>G0</i> 1건</span>':''},
+    {no:'0.3',nm:'신규·변동분 식별',meta:sc.a1?'변동 없음 → 로그만':sc.running?'대기':`신규 ${k.neo} · 변동 ${k.chg}`,st:sc.running?'wait':'done',tag:sc.a1?'<span class="y-badge neutral">A1</span>':''},
+    {no:'0.4–0.6',nm:'자격요건 추출·정형화',meta:sc.a1?'생략':sc.running?'대기':`UC2 호출 ${k.neo+k.chg}건 · 보류 ${k.hold}`,st:sc.a1?'skip':sc.running?'wait':'handoff',tag:'<span class="incl">«include» UC2</span>'+(sc.g1&&!sc.running?' <span class="y-badge gate"><i>G1</i> '+k.hold+'건</span>':'')},
+    {no:'0.7',nm:'공고·마감이력 DB 반영',meta:sc.a1?'생략':sc.running?'대기':`반영 ${k.neo+k.chg-k.hold}건`,st:sc.a1?'skip':sc.running?'wait':'done',tag:sc.e2&&!sc.running?`<span class="y-badge info">E2 우선 반영 ${k.e2}</span>`:''}
+  ];
+  const pipe=P.map(p=>`<div class="st ${p.st}"><div class="bar"></div><div class="no">${p.no}</div><div class="nm">${p.nm}</div><div class="meta">${p.meta}</div><div class="tag">${p.tag||''}</div></div>`).join('');
+
+  // sources
+  const srcs=SOURCES.map(s=>{
+    const bad=sc.g0&&s.name==='공공데이터포털';
+    const pend=sc.running&&s.name==='공공데이터포털';
+    const cnt={온통청년:128,보조금24:94,공공데이터포털:sc.g0?0:19}[s.name];
+    return `<div class="it ${bad?'bad':''}"><div class="nm">${s.name}${bad?' <span class="y-badge gate"><i>G0</i> 응답 실패</span>':pend?' <span class="y-badge info">요청 중</span>':' <span class="y-badge ok">정상</span>'}</div>
+      <div class="num" style="font-weight:700">${pend?'—':cnt+'건'}</div>
+      <div class="mt"><span>마지막 성공 ${bad?'2026-10-16 03:04':pend?'2026-10-17 03:03':'2026-10-17 '+(sc.running?'09:0':'03:0')+s.id}</span><span>${bad?'재시도 소진 · 다음 주기 자동 재개':'응답 정상'}</span></div></div>`;
+  }).join('');
+
+  // region bars
+  const R=[['충남',84,1],['대전',51,1],['세종',29,1],['전국',58,0]];
+  const max=Math.max(...R.map(r=>r[1]));
+  const bars=R.map(r=>`<div class="b ${r[2]?'':'nat'}"><span>${r[0]}${r[2]?'<span class="pri">우선</span>':''}</span><span class="tr"><i style="width:${r[1]/max*100}%"></i></span><span class="r num" style="text-align:right">${r[1]}</span></div>`).join('');
+
+  // e2 feed
+  const e2=POLICIES.filter(p=>p.hist.some(h=>h.e2));
+  const feed=sc.e2?e2.map(p=>{const h=p.hist.find(x=>x.e2);
+    return `<button class="f" data-policy="${p.id}"><span class="y-badge ${h.t==='예산소진'?'warn':'gate'}">${h.t==='예산소진'?'예산 소진':'조기 마감'}</span><span class="t">${p.title}</span>${ddayChip(h.d,h.p)}
+      <span class="m"><span class="mono">${p.id}</span> · ${h.at.slice(11)} 감지${h.rate?` · 예산 소진율 ${h.rate}%`:''} · <span class="cal">→ 캘린더 갱신 유발됨 (P0→P3)</span></span></button>`}).join('')
+    :`<div class="muted" style="font-size:13px;padding:8px 2px">${sc.running?'수집이 끝나면 급변 공고가 여기에 표시돼요.':'이번 주기에 감지된 급변 공고가 없어요.'}</div>`;
+
+  // recent table (상위 6)
+  const rows=POLICIES.filter(p=>p.chg||p.collect!=='수집완료').slice(0,6);
+  const tbl=rows.map(rowHtml).join('');
+
+  // log
+  const L=logItems();
+  const log=L.map(l=>`<li><span class="tm">${l[0]}</span><span class="dot ${l[1]}"></span><span>${l[2]}</span></li>`).join('');
+
+  return `
+  ${lockNote}
+  <div class="view-h" data-anno="3">
+    <div><h1>오늘의 수집 현황</h1>
+      <div class="sub run-head"><span class="live ${live}"><i></i>${sc.label}</span>${headBadge}<span class="num">2026-10-17 ${sc.start} 시작${sc.end?' · '+sc.end+' 종료':' · 진행 중'}</span><span class="ex">예시 데이터</span></div></div>
+    <div class="muted" style="font-size:12.5px;text-align:right">대상 충남·대전·세종 + 전국 (BR-COL-01)<br>공공데이터원 3곳</div>
+  </div>
+
+  <div class="grid">
+    <section class="c12 action-zone" data-anno="4" aria-label="조치 필요">${az}</section>
+
+    <section class="c12" data-anno="5" aria-label="이번 주기 지표"><div class="kpis">
+      <button class="kpi" data-go="list" data-f="all"><div class="l">수신 공고</div><div class="v">${k.recv}<small>건</small></div><div class="s">이번 주기 · 3개 출처</div></button>
+      <button class="kpi" data-go="list" data-f="neo"><div class="l">신규</div><div class="v">${k.neo}<small>건</small></div><div class="s">처음 수집된 공고</div></button>
+      <button class="kpi" data-go="list" data-f="chg"><div class="l">변동</div><div class="v">${k.chg}<small>건</small></div><div class="s">수정 공고·마감 변경</div></button>
+      <button class="kpi ${k.e2?'e2':''}" data-go="change"><div class="l">급변 우선 반영 <span class="y-badge info" style="height:18px;font-size:10.5px">E2</span></div><div class="v">${k.e2}<small>건</small></div><div class="s">조기 마감·예산 소진</div></button>
+      <button class="kpi ${k.fail?'err':''}" data-go="list" data-f="fail"><div class="l">수집 실패 <span class="y-badge gate" style="height:18px;font-size:10.5px">G0</span></div><div class="v">${k.fail}<small>건</small></div><div class="s">${k.fail?'다음 주기 자동 재개':'실패 없음'}</div></button>
+      <button class="kpi ${k.hold?'warn':''}" data-go="list" data-f="hold"><div class="l">추출 보류 <span class="y-badge hold" style="height:18px;font-size:10.5px">G1</span></div><div class="v">${k.hold}<small>건</small></div><div class="s">전문가 검수 대기 (UC2)</div></button>
+    </div></section>
+
+    <section class="panel c8" data-anno="6"><h2>파이프라인 진행 <span class="mono muted" style="font-weight:500;font-size:12px">P0 · 0.1 → 0.7</span></h2>
+      <p class="desc">막대가 적색이면 그 단계에서 차단, 점선이면 생략(A1), 줄무늬는 UC2로 넘긴 구간이에요.</p>
+      <div class="pipe">${pipe}</div></section>
+
+    <section class="panel c4" data-anno="7"><h2>수집 주기</h2><p class="desc">스케줄러가 주기 도래 시 자동 실행 (UC1 트리거)</p>
+      <div class="cycle">
+        <div><div class="muted" style="font-size:12.5px">다음 실행</div><div class="big">--:-- <span class="tbd">주기 확인 필요</span></div></div>
+        <div class="row"><span>최근 실행</span><span class="num">10-17 ${sc.start}${sc.end?'–'+sc.end:' (진행 중)'}</span></div>
+        <div class="row"><span>직전 실행</span><span class="num">10-16 03:00–03:06</span></div>
+        <div class="row"><span>주기 설정</span>${authed()?'<span><button class="y-btn xs" aria-disabled="true" aria-describedby="cyw">편집</button><span class="y-why" id="cyw">운영 정책 확정 전 (SD_01 §11-3)</span></span>':'<span class="muted">운영자 전용</span>'}</div>
+      </div></section>
+
+    <section class="panel c6" data-anno="8"><h2>출처별 상태</h2><p class="desc">공공데이터원 응답 결과 (UC1 부액터)</p><div class="src">${srcs}</div></section>
+
+    <section class="panel c6" data-anno="9"><h2>지역별 수집</h2><p class="desc">BR-COL-01 — 충남·대전·세종 우선, 전국 공공데이터 포함 (누적 현행 공고)</p><div class="bars">${bars}</div>
+      <p class="muted" style="font-size:12px;margin:14px 0 0">우선 지역은 브랜드 색, 전국은 중립 색. 수치는 막대 끝에 직접 표기합니다.</p></section>
+
+    <section class="panel c5" data-anno="10"><h2>급변 감지 <span class="y-badge info">E2</span></h2><p class="desc">조기 마감·예산 소진은 즉시 반영하고 캘린더 갱신을 유발해요 (BR-COL-02)</p>
+      <div class="feed">${feed}</div>
+      ${authed()?'<button class="y-btn ghost sm" data-go="change" style="margin-top:10px">마감 이력 전체 보기 →</button>':''}</section>
+
+    <section class="panel c7" data-anno="11"><h2>최근 수집 공고</h2><p class="desc">신규·변동·실패 공고 · 행을 누르면 원문·룰셋·마감 이력을 열어요</p>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>정책 ID</th><th>정책명</th><th>출처</th><th>수집</th><th>검증</th><th class="r">신뢰도</th></tr></thead><tbody>${tbl}</tbody></table></div>
+      ${authed()?'<button class="y-btn ghost sm" data-go="list" data-f="all" style="margin-top:10px">수집 현황 전체 →</button>':''}</section>
+
+    <section class="panel c12" data-anno="12"><h2>실행 로그 <span class="mono muted" style="font-weight:500;font-size:12px">2026-10-17 ${sc.start}</span></h2><p class="desc">단계별 처리 기록 — 게이트는 적색, 인계는 보라, 급변은 파랑</p>
+      <ul class="log">${log}</ul></section>
+  </div>`;
+}
+function rowHtml(p){
+  const cls=p.collect==='수집실패'?'row-err':p.ver==='보류'?'row-hold':'';
+  return `<tr class="click ${cls}" data-policy="${p.id}" tabindex="0"><td class="mono">${p.id}</td><td>${p.title}${p.chg?` <span class="y-badge ${p.chg==='신규'?'info':'neutral'}" style="height:20px;font-size:11px">${p.chg}</span>`:''}</td><td>${p.src}</td><td>${colBadge(p.collect)}</td><td>${verBadge(p.ver)}</td><td class="r">${p.conf!=null?p.conf.toFixed(2):'—'}</td></tr>`;
+}
+function logItems(){
+  const sc=SCN[S.scn];
+  if(sc.running) return [['09:00','','수집 개시 — 대상 목록 로드 (출처 3 · 충남·대전·세종 우선)'],['09:01','','온통청년 응답 수신 · 공고 128건'],['09:02','','보조금24 응답 수신 · 공고 94건'],['09:02','i','공공데이터포털 요청 중…']];
+  if(sc.a1) return [['03:00','','수집 개시 — 대상 목록 로드'],['03:01','','3개 출처 응답 수신 · 공고 219건'],['03:02','n','신규·변동분 없음 — 자격요건 추출 생략, 수집 로그만 기록 (A1)']];
+  const L=[['03:00','','수집 개시 — 대상 목록 로드 (출처 3 · 충남·대전·세종 우선)'],['03:01','','온통청년 응답 수신 · 공고 128건'],['03:02','','보조금24 응답 수신 · 공고 94건']];
+  if(sc.g0) L.push(['03:03','g','<b>G0</b> 공공데이터포털 응답 타임아웃 → 재시도 소진 → 다음 주기로 연기, 장애 로그 기록 (E1)']);
+  else L.push(['03:03','','공공데이터포털 응답 수신 · 공고 19건']);
+  L.push(['03:04','','신규 6건 · 변동 3건 식별']);
+  L.push(['03:05','h','자격요건 추출 호출 9건 «include» UC2']);
+  if(sc.g1) L.push(['03:05','g','<b>G1</b> POL-2026-0412 · 0439 추출 신뢰도 임계 미달 → 자동 룰셋화 보류, 검수 큐 등록']);
+  L.push(['03:06','i','<b>E2</b> 조기 마감 1 · 예산 소진 1 감지 → 우선 반영, 캘린더 갱신 유발 (P0→P3)']);
+  L.push([sc.end,'','공고·마감 이력 DB 반영 완료 · '+(sc.g1?'7':'9')+'건']);
+  return L;
+}
+
+function viewList(){
+  const f=S.filter;
+  const match=p=>{
+    if(f==='fail'&&p.collect!=='수집실패')return false;
+    if(f==='hold'&&p.ver!=='보류')return false;
+    if(f==='need'&&p.ver!=='검증필요')return false;
+    if(f==='ok'&&p.ver!=='검증됨')return false;
+    if(f==='neo'&&p.chg!=='신규')return false;
+    if(f==='chg'&&p.chg!=='변동')return false;
+    if(S.srcF!=='all'&&p.src!==S.srcF)return false;
+    if(S.regF!=='all'&&p.region!==S.regF)return false;
+    if(S.q&&!(p.id+p.title).toLowerCase().includes(S.q.toLowerCase()))return false;
+    return true;
+  };
+  const cnt=k=>POLICIES.filter(p=>({all:1,fail:p.collect==='수집실패',hold:p.ver==='보류',need:p.ver==='검증필요',ok:p.ver==='검증됨',neo:p.chg==='신규',chg:p.chg==='변동'})[k]).length;
+  const F=[['all','전체'],['neo','신규'],['chg','변동'],['fail','수집 실패'],['hold','보류'],['need','검증 필요'],['ok','검증됨']];
+  const rows=POLICIES.filter(match);
+  return `<div class="view-h"><div><h1>수집 현황</h1><div class="sub">정책 공고별 수집 상태와 자격요건 룰셋 검증 상태 · policy · announcement_doc · eligibility_ruleset</div></div></div>
+  <div class="filters">
+    <div class="y-seg" role="group" aria-label="상태 필터">${F.map(x=>`<button data-filter="${x[0]}" aria-pressed="${f===x[0]}">${x[1]} <span class="n">${cnt(x[0])}</span></button>`).join('')}</div>
+    <span class="grow"></span>
+    <select class="y-select sm" id="srcF" aria-label="출처" style="width:auto"><option value="all">출처 전체</option>${SOURCES.map(s=>`<option ${S.srcF===s.name?'selected':''}>${s.name}</option>`).join('')}</select>
+    <select class="y-select sm" id="regF" aria-label="지역" style="width:auto"><option value="all">지역 전체</option>${['충남','대전','세종','전국'].map(r=>`<option ${S.regF===r?'selected':''}>${r}</option>`).join('')}</select>
+    <input class="y-input sm" id="qF" aria-label="정책 ID·정책명 검색" value="${esc(S.q)}" style="width:200px">
+  </div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>정책 ID</th><th>정책명</th><th>출처</th><th>지역</th><th>원문</th><th>수집</th><th>검증</th><th class="r">신뢰도</th><th>마감</th><th>수집 시각</th></tr></thead>
+  <tbody>${rows.length?rows.map(p=>{const cls=p.collect==='수집실패'?'row-err':p.ver==='보류'?'row-hold':'';const last=p.hist[p.hist.length-1];
+    return `<tr class="click ${cls}" data-policy="${p.id}" tabindex="0"><td class="mono">${p.id}</td><td>${p.title}</td><td>${p.src}</td><td>${p.region}${p.city?' '+p.city:''}</td><td class="mono">${p.file} r${p.rev}</td><td>${colBadge(p.collect)}</td><td>${verBadge(p.ver)}</td><td class="r">${p.conf!=null?p.conf.toFixed(2):'—'}</td><td>${p.dl?ddayChip(p.dl,last&&last.e2?last.p:null):'<span class="muted">—</span>'}</td><td class="mono muted">10-17 ${p.at}</td></tr>`}).join('')
+    :`<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--fg-3)">조건에 맞는 공고가 없어요. 필터를 바꿔 보세요.</td></tr>`}</tbody></table></div>
+  <p class="muted" style="font-size:12.5px;margin-top:10px">신뢰도 임계값은 미확정이라(SD_02 §14) 색 기준 없이 수치만 표시해요. 보류 행은 왼쪽 보라 띠, 수집 실패 행은 적색 띠.</p>`;
+}
+
+function viewChange(){
+  const H=[];POLICIES.forEach(p=>p.hist.forEach(h=>H.push({p,h})));
+  H.sort((a,b)=>b.h.at.localeCompare(a.h.at));
+  const T={'신규':'info','조기마감':'gate','예산소진':'warn','수정공고':'neutral'};
+  return `<div class="view-h"><div><h1>급변·마감 이력</h1><div class="sub">deadline_history — 변동마다 행을 추가(append-only), 직전 마감일을 보존해요</div></div></div>
+  <div class="y-notice" style="margin-bottom:16px"><b>조기 마감·예산 소진은 실시간 반영 대상이에요 (BR-COL-02)</b>감지 즉시 우선 반영하고, 이 공고를 캘린더에 등록한 사용자의 일정·알림을 갱신하도록 P3에 넘겨요.</div>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>감지 시각</th><th>유형</th><th>정책</th><th>변경 전 → 후</th><th class="r">예산 소진율</th><th>P3 인계</th></tr></thead><tbody>
+  ${H.map(({p,h})=>`<tr class="click" data-policy="${p.id}" tabindex="0"><td class="mono">${h.at}</td><td><span class="y-badge ${T[h.t]}">${h.t}</span></td><td><span class="mono muted">${p.id}</span> ${p.title}</td>
+    <td>${h.p&&h.p!==h.d?`<span class="mono muted" style="text-decoration:line-through">${h.p}</span> → <b class="mono">${h.d}</b> ${ddayChip(h.d,h.p)}`:`<span class="mono">${h.d}</span>`}</td>
+    <td class="r">${h.rate!=null?h.rate+'%':'—'}</td><td>${h.e2?'<span class="y-badge info">캘린더 갱신 유발됨</span>':h.t==='수정공고'?'<span class="muted" style="font-size:12.5px">UC2 재추출 (이전 룰셋 무효)</span>':'<span class="muted">—</span>'}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function viewLog(){
+  const G=openGates();
+  const closed=[{code:'G0',subj:'POL-2026-0388',type:'policy',reason:'공공데이터원 응답 타임아웃',raised:'2026-10-15 03:03',released:'2026-10-16 03:02',actor:'수집 스케줄러'},
+                {code:'G1',subj:'POL-2026-0401',type:'ruleset',reason:'필수항목(소득 기준) 누락',raised:'2026-10-14 03:05',released:'2026-10-15 14:20',actor:'행정 전문가'}];
+  const row=(g,open)=>`<tr class="${S.highlightGate===g.code&&open?'sel':''}"><td><span class="y-badge gate">${g.code}</span></td><td><span class="mono">${g.subj}</span> <span class="muted">${g.type}</span></td><td class="wrap">${g.reason}</td><td class="mono">${g.raised}</td><td>${open?'<span class="y-badge gate">차단 중</span>':`<span class="mono">${g.released}</span>`}</td><td>${g.actor}</td></tr>`;
+  const runs=[['2026-10-17 03:00','03:07','차단 발생','gate','G0 1 · G1 2 · E2 2'],['2026-10-16 03:00','03:06','정상 완료','ok','신규 4 · 변동 1'],['2026-10-15 03:00','03:05','차단 발생','gate','G0 1'],['2026-10-14 03:00','03:02','정상 완료','ok','A1 변동 없음']];
+  return `<div class="view-h"><div><h1>로그·게이트 이력</h1><div class="sub">gate_event — released_at이 비어 있으면 차단 중 (v_open_gate)</div></div></div>
+  <section class="panel" style="margin-bottom:16px"><h2>게이트 이력</h2><p class="desc">발생·해제를 1급 이벤트로 기록해요. 해제 주체는 release_actor로 고정됩니다.</p>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>게이트</th><th>대상</th><th>사유</th><th>발생</th><th>해제</th><th>해제 주체</th></tr></thead><tbody>${G.map(g=>row(g,true)).join('')}${closed.map(g=>row(g,false)).join('')}</tbody></table></div></section>
+  <section class="panel"><h2>실행 이력</h2><p class="desc">주기별 수집 실행 결과</p>
+  <div class="tbl-wrap"><table class="t"><thead><tr><th>시작</th><th>종료</th><th>결과</th><th>요약</th></tr></thead><tbody>${runs.map(r=>`<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td><span class="y-badge ${r[3]}">${r[2]}</span></td><td>${r[4]}</td></tr>`).join('')}</tbody></table></div>
+  <h3 style="font-size:14px;margin:20px 0 8px">이번 주기 상세</h3><ul class="log">${logItems().map(l=>`<li><span class="tm">${l[0]}</span><span class="dot ${l[1]}"></span><span>${l[2]}</span></li>`).join('')}</ul></section>`;
+}
+
+function viewSource(){
+  return `<div class="view-h"><div><h1>수집 대상·규칙</h1><div class="sub">UC1 사전조건 — 대상 공공데이터원 목록과 수집 규칙 (data_source · 운영자 관리)</div></div></div>
+  <div class="grid">
+  <section class="panel c7"><h2>공공데이터원</h2><p class="desc">source_type은 세 가지로 고정돼요 (DDL CHECK)</p>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>ID</th><th>이름</th><th>유형</th><th>수집 범위</th><th>상태</th></tr></thead><tbody>
+    ${SOURCES.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.name}</td><td>${s.type}</td><td>${s.name==='보조금24'?'전국 + 지역':'충남·대전·세종 우선 + 전국'}</td><td>${SCN[S.scn].g0&&s.name==='공공데이터포털'?'<span class="y-badge gate"><i>G0</i> 응답 실패</span>':'<span class="y-badge ok">정상</span>'}</td></tr>`).join('')}
+    </tbody></table></div></section>
+  <section class="panel c5"><h2>수집 규칙</h2><p class="desc">업무규칙과 운영 설정</p>
+    <dl class="kv">
+      <dt>지역 우선</dt><dd>충남 · 대전 · 세종 → 전국 <span class="mono muted">BR-COL-01</span></dd>
+      <dt>급변 반영</dt><dd>조기 마감·예산 소진 즉시 반영 <span class="mono muted">BR-COL-02</span></dd>
+      <dt>추출 연계</dt><dd>신규·변동 시 UC2 «include» 호출</dd>
+      <dt>실패 처리</dt><dd>재시도 후 다음 주기 연기 <span class="mono muted">E1 · G0</span></dd>
+      <dt>수집 주기</dt><dd><span class="tbd">확인 필요</span></dd>
+      <dt>재시도 횟수</dt><dd><span class="tbd">확인 필요</span></dd>
+    </dl>
+    <div style="margin-top:16px"><button class="y-btn sm" aria-disabled="true" aria-describedby="rw">규칙 편집</button><span class="y-why" id="rw">수집 주기·재시도 수치 미확정 — 운영 정책 확정 전 (SD_01 §11-3)</span></div>
+  </section></div>`;
+}
+
+/* ================= RENDER ================= */
+function render(focus){
+  renderTop();
+  const v={dash:viewDash,list:viewList,change:viewChange,log:viewLog,source:viewSource}[S.view]();
+  $('#view').innerHTML=v;
+  $$('#nav a').forEach(a=>{if(a.dataset.view===S.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  bindView();
+  if(focus) $('#view').focus({preventScroll:false});
+}
+function go(view,opt={}){
+  if(view!=='dash'&&!authed()){S.pendingAction={view,opt};openLogin();return}
+  S.view=view; if(opt.f) S.filter=opt.f; S.highlightGate=opt.gate||null;
+  render(true); window.scrollTo({top:0});
+}
+function bindView(){
+  $('#g1Req')?.addEventListener('click',()=>{S.g1Sent=!S.g1Sent;render();$('#g1Req')?.focus();if(S.g1Sent)toast('검수 요청을 보냈어요')});
+  $('#srcF')?.addEventListener('change',e=>{S.srcF=e.target.value;render()});
+  $('#regF')?.addEventListener('change',e=>{S.regF=e.target.value;render()});
+  $('#qF')?.addEventListener('input',e=>{S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#qF');q.focus();q.setSelectionRange(pos,pos)});
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const dis=t.closest('[aria-disabled="true"]');
+  if(dis){e.preventDefault();
+    if(dis.hasAttribute('data-need-login')){S.pendingAction={focusLabel:dis.textContent};openLogin();return}
+    if(dis.id==='lSubmit'){validateLogin(true);return}
+    const w=dis.getAttribute('aria-describedby');w&&document.getElementById(w)?.animate([{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:180});return}
+  const nav=t.closest('#nav a'); if(nav){go(nav.dataset.view);return}
+  const g=t.closest('[data-go]'); if(g){$('#auth').classList.remove('open');go(g.dataset.go,{f:g.dataset.f,gate:g.dataset.gate});return}
+  const f=t.closest('[data-filter]'); if(f){S.filter=f.dataset.filter;render();return}
+  const p=t.closest('[data-policy]'); if(p){if(!authed()){S.pendingAction={policy:p.dataset.policy};openLogin();return}openDrawer(p.dataset.policy,p);return}
+  if(t.closest('#loginBtn')||t.closest('[data-open-login]')){openLogin();return}
+  if(t.closest('#whoBtn')){const a=$('#auth');a.classList.toggle('open');$('#whoBtn').setAttribute('aria-expanded',a.classList.contains('open'));return}
+  if(t.closest('#logoutBtn')){S.auth=null;S.g1Sent=false;$('#auth').classList.remove('open');if(S.view!=='dash')S.view='dash';render();toast('로그아웃했어요');$('#loginBtn')?.focus();return}
+  if(t.closest('[data-close]')||t.id==='scrim'){closeAll();return}
+  if(!t.closest('#auth')) $('#auth').classList.remove('open');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('tr[data-policy]')){e.target.click()}
+  const open=$('.modal.on')||$('.drawer.on');
+  if(!open)return;
+  if(e.key==='Escape'){closeAll()}
+  if(e.key==='Tab'){const f=$$('button:not([hidden]),input,select,a[href]',open).filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+});
+
+/* ================= LOGIN ================= */
+function openLogin(){
+  lastFocus=document.activeElement;
+  $('#scrim').classList.add('on');$('#login').classList.add('on');
+  $('#loginErr').innerHTML='';
+  setTimeout(()=>$('#lEmail').focus(),60);
+}
+function closeAll(){
+  $('#scrim').classList.remove('on');$('#login').classList.remove('on');
+  $('#drawer').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');
+  lastFocus&&document.contains(lastFocus)&&lastFocus.focus();
+}
+function validateLogin(show){
+  const em=$('#lEmail').value.trim(), pw=$('#lPw').value;
+  const okE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em), okP=pw.length>=4;
+  const ready=em&&pw;
+  $('#lSubmit').setAttribute('aria-disabled',!ready);
+  $('#lWhy').style.display=ready?'none':'';
+  if(show){
+    const eE=$('#lEmailE'),pE=$('#lPwE');
+    $('#lEmail').setAttribute('aria-invalid',!okE);eE.className=okE?'y-help':'y-help y-err-t';eE.style.color=okE?'':'var(--gate-fg)';eE.style.fontWeight=okE?'':'600';eE.textContent=okE?'':'이메일 형식을 확인해 주세요';
+    $('#lPw').setAttribute('aria-invalid',!okP);pE.style.color=okP?'':'var(--gate-fg)';pE.style.fontWeight=okP?'':'600';pE.textContent=okP?'':'비밀번호는 4자 이상이에요';
+    if(!okE){$('#lEmail').focus();return false} if(!okP){$('#lPw').focus();return false}
+  }
+  return okE&&okP;
+}
+['#lEmail','#lPw'].forEach(s=>$(s).addEventListener('input',()=>{validateLogin(false);$(s).removeAttribute('aria-invalid');$(s+'E').textContent='';$('#loginErr').innerHTML=''}));
+$('#loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('#lSubmit').getAttribute('aria-disabled')==='true'){validateLogin(true);return}
+  if(!validateLogin(true))return;
+  if($('#lPw').value==='wrong'){
+    $('#loginErr').innerHTML=`<div class="y-notice" style="background:var(--gate-bg);border-color:var(--gate-border);color:var(--gate-fg)"><b style="color:var(--gate-fg)">이메일 또는 비밀번호가 맞지 않아요</b>다시 입력해 주세요. 입력한 이메일은 그대로 두었어요.</div>`;
+    $('#lPw').value='';$('#lPw').setAttribute('aria-invalid','true');validateLogin(false);$('#lPw').focus();return;
+  }
+  const em=$('#lEmail').value.trim(); const [u,d]=em.split('@');
+  S.auth={masked:u.slice(0,2)+'***@***.'+d.split('.').pop()};
+  $('#lPw').value='';validateLogin(false);
+  closeAll();
+  const pa=S.pendingAction;S.pendingAction=null;
+  if(pa&&pa.view){S.view=pa.view;if(pa.opt&&pa.opt.f)S.filter=pa.opt.f;S.highlightGate=pa.opt&&pa.opt.gate}
+  render();
+  toast('로그인했어요');
+  if(pa&&pa.policy){openDrawer(pa.policy,null)}
+  else if(pa&&pa.focusLabel){const b=$$('#view button').find(x=>x.textContent.trim()===pa.focusLabel.trim());b&&b.focus()}
+  else $('#whoBtn')?.focus();
+});
+
+/* ================= DRAWER ================= */
+function openDrawer(id,from){
+  const p=POLICIES.find(x=>x.id===id); if(!p)return;
+  lastFocus=from||document.activeElement;
+  $('#drT').textContent=p.title;
+  const gates=openGates().filter(g=>g.subj===id);
+  const T={'신규':'info','조기마감':'gate','예산소진':'warn','수정공고':'neutral'};
+  $('#drBody').innerHTML=`
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="mono muted">${p.id}</span>${colBadge(p.collect)}${verBadge(p.ver)}</div>
+    ${gates.map(g=>`<div class="y-gate" role="alert" style="padding:12px 14px"><div class="hd"><span class="ic">!</span><div class="ttl" style="font-size:14px"><span class="gid">${g.code}</span>${g.code==='G0'?'외부 응답 실패':'추출 미검증'}</div></div><dl style="margin-bottom:${g.code==='G1'?'12px':'0'}"><dt>사유</dt><dd>${g.reason}</dd><dt>해제</dt><dd>${g.actor}</dd></dl>
+      ${g.code==='G1'?`<div class="acts"><span><button class="y-btn sm" aria-disabled="true" aria-describedby="dgw">DB 자동 반영</button><span class="y-why" id="dgw">${g.reason}</span></span></div>`:''}</div>`).join('')}
+    <div><div class="sec-t">공고 (policy · announcement_doc)</div><dl class="kv">
+      <dt>출처</dt><dd>${p.src}</dd><dt>지역</dt><dd>${p.region}${p.city?' '+p.city:''}</dd>
+      <dt>원문</dt><dd><span class="mono">${p.file}</span> · 판본 ${p.rev} ${p.collect!=='수집실패'?'<button class="y-evi" style="margin-left:6px">원문 열기</button>':''}</dd>
+      <dt>수집 시각</dt><dd class="mono">2026-10-17 ${p.at}</dd><dt>정책 상태</dt><dd>${p.collect==='수집실패'?'수집 (원문 미확보)':p.ver==='보류'?'정형 대기':'반영'}</dd></dl></div>
+    <div><div class="sec-t">자격요건 룰셋 (eligibility_ruleset · M02)</div>${p.ver?`<dl class="kv"><dt>현행 버전</dt><dd class="mono">v${p.rsv}${p.rsv>1?' <span class="muted">(이전 버전 is_current=false 보존)</span>':''}</dd><dt>검증 상태</dt><dd>${verBadge(p.ver)}</dd><dt>신뢰도</dt><dd class="mono">${p.conf.toFixed(3)}</dd>${p.ver==='보류'?'<dt>검수 큐 등록</dt><dd class="mono">2026-10-17 03:05</dd>':''}</dl>`:'<p class="muted" style="margin:0">원문을 받지 못해 추출하지 않았어요. 다음 주기에 자동으로 다시 시도해요.</p>'}</div>
+    <div><div class="sec-t">마감 이력 (deadline_history · append-only)</div>${p.hist.length?`<ul class="hist">${p.hist.slice().reverse().map(h=>`<li class="${h.e2?'e2':''}"><div class="tm">${h.at}</div><span class="y-badge ${T[h.t]}" style="height:20px;font-size:11px">${h.t}</span> ${h.p&&h.p!==h.d?`<span class="mono muted" style="text-decoration:line-through">${h.p}</span> → `:''}<b class="mono">${h.d}</b>${h.rate?` · 예산 소진율 ${h.rate}%`:''}${h.e2?'<div style="font-size:12px;color:var(--info-fg);margin-top:2px">우선 반영 · 캘린더 갱신 유발됨 (P0→P3)</div>':''}</li>`).join('')}</ul>`:'<p class="muted" style="margin:0">이력이 없어요.</p>'}</div>
+  `;
+  $('#scrim').classList.add('on');$('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');
+  setTimeout(()=>$('#drawer [data-close]').focus(),60);
+}
+
+/* ================= DOC BAR ================= */
+$$('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
+  $$('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.body.classList.toggle('mode-spec',b.dataset.mode==='spec');window.scrollTo({top:0});
+}));
+$('#annoT').addEventListener('change',e=>{document.body.classList.toggle('anno',e.target.checked);if(e.target.checked&&S.view!=='dash'){S.view='dash';render()}});
+$('#scenario').addEventListener('change',e=>{S.scn=e.target.value;S.g1Sent=false;render()});
+function setTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);
+  $$('[data-theme-btn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeBtn===t));try{localStorage.setItem('ypm-theme',t)}catch(e){}}
+$$('[data-theme-btn]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeBtn)));
+try{const s=localStorage.getItem('ypm-theme');if(s)setTheme(s)}catch(e){}
+
+validateLogin(false);
+render();
+})();
+</script>
+</body>
+</html>

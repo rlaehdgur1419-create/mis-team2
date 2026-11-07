@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청년정책매칭 스타일가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* =========================================================
+   0. DESIGN TOKENS — 제품(YPM)에서 그대로 사용하는 값
+   ========================================================= */
+:root{
+  /* Brand — 정책 블루 */
+  --brand-50:#EEF3FF; --brand-100:#DCE6FF; --brand-200:#B9CCFF; --brand-300:#8AA9FF;
+  --brand-400:#5C84FA; --brand-500:#3A63EE; --brand-600:#2A4FD6; --brand-700:#2140AE;
+  --brand-800:#1D3688; --brand-900:#1B2F6B;
+  /* Neutral — 한지 웜그레이 (SD_02 다이어그램 배경 #F3F1EB 계승) */
+  --n-0:#FFFFFF; --n-25:#FBFAF7; --n-50:#F3F1EB; --n-100:#E8E5DC; --n-200:#D6D2C6;
+  --n-300:#B8B3A5; --n-400:#8F8A7D; --n-500:#6B675C; --n-600:#514E45; --n-700:#3B3932;
+  --n-800:#27261F; --n-900:#191813;
+  /* Semantic — 게이트/검증/폴백 */
+  --gate-bg:#FEF3F2; --gate-border:#D92D20; --gate-fg:#912018; --gate-strong:#B42318;
+  --fallback-bg:#F3F1EB; --fallback-border:#8F8A7D; --fallback-fg:#3B3932;
+  --ok-bg:#ECFDF3; --ok-border:#75E0A7; --ok-fg:#067647;
+  --warn-bg:#FFFAEB; --warn-border:#FEC84B; --warn-fg:#B54708;
+  --hold-bg:#F1F0F6; --hold-border:#B9B6CC; --hold-fg:#4E4B66;
+  --info-bg:#EEF3FF; --info-border:#8AA9FF; --info-fg:#1D3688;
+  /* Role surfaces */
+  --bg:#FBFAF7; --surface:#FFFFFF; --surface-2:#F3F1EB; --line:#E8E5DC; --line-strong:#D6D2C6;
+  --fg:#191813; --fg-2:#514E45; --fg-3:#6B675C; --fg-inverse:#FFFFFF;
+  --accent:var(--brand-600); --accent-hover:var(--brand-700); --accent-soft:var(--brand-50);
+  --focus:#2A4FD6;
+  /* Type */
+  --font-ui:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --font-editorial:"Gowun Batang","Nanum Myeongjo",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  /* Spacing 4pt */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px; --s-16:64px;
+  /* Radius */
+  --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:20px; --r-pill:999px;
+  /* Elevation */
+  --e-1:0 1px 2px rgba(25,24,19,.06),0 0 0 1px rgba(25,24,19,.04);
+  --e-2:0 4px 12px rgba(25,24,19,.08),0 0 0 1px rgba(25,24,19,.04);
+  --e-3:0 16px 40px rgba(25,24,19,.16),0 0 0 1px rgba(25,24,19,.05);
+  /* Motion */
+  --t-fast:120ms; --t-base:200ms; --t-slow:320ms; --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13120E; --surface:#1C1B16; --surface-2:#25241E; --line:#33312A; --line-strong:#45433A;
+    --fg:#F3F1EB; --fg-2:#C9C5B8; --fg-3:#A29E92; --accent:#8AA9FF; --accent-hover:#B9CCFF; --accent-soft:#1D2547;
+    --gate-bg:#2C1514; --gate-border:#F97066; --gate-fg:#FDA29B; --gate-strong:#F97066;
+    --fallback-bg:#25241E; --fallback-border:#8F8A7D; --fallback-fg:#E8E5DC;
+    --ok-bg:#0E2A1D; --ok-border:#2F8F5E; --ok-fg:#75E0A7;
+    --warn-bg:#2D200A; --warn-border:#B54708; --warn-fg:#FEC84B;
+    --hold-bg:#22212C; --hold-border:#5B5873; --hold-fg:#C9C6DB;
+    --info-bg:#1A2140; --info-border:#3A63EE; --info-fg:#B9CCFF; --focus:#8AA9FF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13120E; --surface:#1C1B16; --surface-2:#25241E; --line:#33312A; --line-strong:#45433A;
+  --fg:#F3F1EB; --fg-2:#C9C5B8; --fg-3:#A29E92; --accent:#8AA9FF; --accent-hover:#B9CCFF; --accent-soft:#1D2547;
+  --gate-bg:#2C1514; --gate-border:#F97066; --gate-fg:#FDA29B; --gate-strong:#F97066;
+  --fallback-bg:#25241E; --fallback-border:#8F8A7D; --fallback-fg:#E8E5DC;
+  --ok-bg:#0E2A1D; --ok-border:#2F8F5E; --ok-fg:#75E0A7;
+  --warn-bg:#2D200A; --warn-border:#B54708; --warn-fg:#FEC84B;
+  --hold-bg:#22212C; --hold-border:#5B5873; --hold-fg:#C9C6DB;
+  --info-bg:#1A2140; --info-border:#3A63EE; --info-fg:#B9CCFF; --focus:#8AA9FF;
+}
+
+/* =========================================================
+   1. GUIDE CHROME — 문서 자체의 레이아웃
+   ========================================================= */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"ss06";word-break:keep-all;overflow-wrap:anywhere}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:radial-gradient(rgba(143,138,125,.18) 1px,transparent 1px);background-size:22px 22px}
+a{color:var(--accent)}
+code,.mono{font-family:var(--font-mono);font-size:.86em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+.layout{position:relative;z-index:1;display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1440px;margin:0 auto}
+.side{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 20px 40px 28px;border-right:1px solid var(--line)}
+.side .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:16px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--brand-600);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;position:relative}
+.mark::after{content:"";position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#FEC84B;border:2px solid var(--bg)}
+.side .ver{font-family:var(--font-mono);font-size:11px;color:var(--fg-3);margin:6px 0 24px}
+.side nav a{display:flex;gap:10px;padding:7px 10px;margin:1px 0;border-radius:8px;color:var(--fg-2);text-decoration:none;font-size:13.5px}
+.side nav a span{font-family:var(--font-mono);font-size:11px;color:var(--fg-3);width:20px;padding-top:2px}
+.side nav a:hover{background:var(--surface-2);color:var(--fg)}
+.side nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.side .theme{margin-top:24px;display:flex;gap:4px;padding:4px;background:var(--surface-2);border-radius:10px}
+.side .theme button{flex:1;border:0;background:transparent;font:inherit;font-size:12px;padding:6px;border-radius:7px;color:var(--fg-2);cursor:pointer}
+.side .theme button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--e-1);font-weight:600}
+
+main{padding:0 56px 120px;min-width:0}
+section.sec{padding:72px 0 8px;border-bottom:1px solid var(--line)}
+section.sec:last-of-type{border-bottom:0}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+h1,h2,h3,h4{letter-spacing:-.025em;margin:0}
+.sec > h2{font-family:var(--font-editorial);font-weight:700;font-size:34px;line-height:1.25;margin:8px 0 12px}
+.lede{font-size:17px;color:var(--fg-2);max-width:760px;margin:0 0 32px}
+h3.sub{font-size:19px;font-weight:700;margin:40px 0 14px;display:flex;align-items:center;gap:10px}
+h3.sub .tag{font-family:var(--font-mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--surface-2);color:var(--fg-3)}
+p{margin:0 0 12px}
+.muted{color:var(--fg-3)}
+.src{font-family:var(--font-mono);font-size:11.5px;color:var(--fg-3);background:var(--surface-2);padding:1px 6px;border-radius:4px;white-space:nowrap}
+
+/* hero */
+.hero{padding:80px 0 56px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:end}
+.hero h1{font-family:var(--font-editorial);font-size:56px;line-height:1.12;font-weight:700;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:10px;background:#FEC84B;opacity:.45;z-index:-1;border-radius:2px}
+.hero p{font-size:17px;color:var(--fg-2);margin-top:20px;max-width:560px}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.meta-grid div{background:var(--surface);padding:16px 18px}
+.meta-grid dt{font-size:12px;color:var(--fg-3);margin-bottom:4px}
+.meta-grid dd{margin:0;font-weight:600;font-size:14px}
+
+/* cards & tables */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;box-shadow:var(--e-1)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+table.t{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+table.t th,table.t td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t thead th{background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--fg-2);white-space:nowrap}
+table.t tbody tr:last-child td{border-bottom:0}
+table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.t tr.total td{font-weight:700;background:var(--surface-2)}
+
+/* reference cards */
+.ref{position:relative;display:flex;flex-direction:column;gap:14px}
+.ref .rk{font-family:var(--font-mono);font-size:12px;color:var(--fg-3)}
+.ref h3{font-size:22px;font-weight:800}
+.ref .kind{font-size:13px;color:var(--fg-3);margin-top:-8px}
+.ref.pick{border:2px solid var(--accent);box-shadow:var(--e-2)}
+.ref.pick .ribbon{position:absolute;top:-12px;right:20px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+:root[data-theme="dark"] .ref.pick .ribbon{color:#13120E}
+.ref ul{margin:0;padding-left:18px;font-size:14px;color:var(--fg-2)}
+.ref ul li{margin:3px 0}
+.ref .lbl{font-size:12px;font-weight:700;color:var(--fg-3);letter-spacing:.02em}
+.thumb{height:150px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);position:relative;overflow:hidden;padding:14px}
+.score-bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+.score-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line-strong)}
+.dots i.f{background:var(--accent)}
+
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:18px 22px;border-radius:0 var(--r-md) var(--r-md) 0;margin:20px 0}
+.callout h4{font-size:16px;margin-bottom:6px}
+
+/* swatches */
+.ramp{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line)}
+.ramp button{border:0;height:92px;padding:10px 8px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;font:inherit;font-size:11px;cursor:pointer;position:relative}
+.ramp button b{font-family:var(--font-mono);font-weight:600}
+.ramp button small{font-family:var(--font-mono);opacity:.85}
+.ramp button:hover::after{content:"복사";position:absolute;top:8px;left:8px;font-size:10px;background:rgba(0,0,0,.55);color:#fff;padding:1px 6px;border-radius:4px}
+.sem{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.sem .sw{border-radius:var(--r-md);border:1px solid var(--line);overflow:hidden;background:var(--surface)}
+.sem .sw .chip{height:64px;display:flex;align-items:center;padding:0 16px;font-weight:700;font-size:14px}
+.sem .sw .info{padding:10px 14px;font-size:12px;color:var(--fg-2)}
+.sem .sw .info code{display:block;color:var(--fg-3);font-size:11px}
+
+/* type specimens */
+.type-row{display:grid;grid-template-columns:150px 1fr 190px;gap:20px;align-items:baseline;padding:16px 0;border-bottom:1px dashed var(--line)}
+.type-row .k{font-family:var(--font-mono);font-size:12px;color:var(--fg-3)}
+.type-row .spec{font-family:var(--font-mono);font-size:11.5px;color:var(--fg-3);text-align:right}
+
+/* code block */
+pre.code{background:#191813;color:#E8E5DC;border-radius:var(--r-md);padding:20px 22px;overflow:auto;font-family:var(--font-mono);font-size:12.5px;line-height:1.7;margin:0}
+pre.code .c{color:#8F8A7D} pre.code .k{color:#8AA9FF} pre.code .v{color:#FEC84B}
+.copy{float:right;font:inherit;font-size:12px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg-2);padding:4px 10px;border-radius:7px;cursor:pointer;margin-bottom:8px}
+
+/* do / dont */
+.dd{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.dd .stage{padding:20px;background:var(--surface-2);min-height:120px;display:flex;align-items:center;justify-content:center}
+.dd .cap{padding:14px 18px;font-size:13.5px;border-top:4px solid}
+.dd.do .cap{border-color:#12B76A} .dd.dont .cap{border-color:#D92D20}
+.dd .cap b{display:block;margin-bottom:2px}
+
+/* =========================================================
+   2. PRODUCT COMPONENTS — YPM UI 실물 (클래스 접두 y-)
+   ========================================================= */
+.y{font-family:var(--font-ui);color:var(--fg)}
+/* Button */
+.y-btn{--h:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h);padding:0 20px;border-radius:var(--r-sm);
+  border:1px solid transparent;font:inherit;font-size:15px;font-weight:600;letter-spacing:-.01em;cursor:pointer;
+  transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),border-color var(--t-fast);white-space:nowrap}
+.y-btn:active:not([aria-disabled="true"]){transform:scale(.98)}
+.y-btn.primary{background:var(--brand-600);color:#fff}
+.y-btn.primary:hover:not([aria-disabled="true"]){background:var(--brand-700)}
+.y-btn.secondary{background:var(--accent-soft);color:var(--accent)}
+.y-btn.secondary:hover:not([aria-disabled="true"]){background:var(--brand-100)}
+:root[data-theme="dark"] .y-btn.secondary:hover:not([aria-disabled="true"]){background:#26305A}
+.y-btn.outline{background:var(--surface);color:var(--fg);border-color:var(--line-strong)}
+.y-btn.outline:hover:not([aria-disabled="true"]){background:var(--surface-2)}
+.y-btn.ghost{background:transparent;color:var(--fg-2)}
+.y-btn.ghost:hover{background:var(--surface-2)}
+.y-btn.danger{background:var(--gate-strong);color:#fff}
+.y-btn.request{background:var(--surface);color:var(--gate-fg);border:1.5px solid var(--gate-border)}
+.y-btn.request:hover{background:var(--gate-bg)}
+.y-btn.sm{--h:36px;padding:0 14px;font-size:13.5px;border-radius:8px}
+.y-btn.lg{--h:56px;font-size:16px;padding:0 24px;border-radius:12px}
+.y-btn.block{width:100%}
+.y-btn[aria-disabled="true"]{background:var(--surface-2)!important;color:var(--fg-3)!important;border:1px dashed var(--line-strong)!important;cursor:not-allowed}
+.y-btn[aria-disabled="true"]::before{content:"";width:14px;height:14px;flex:none;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
+.y-why{display:block;font-size:12px;color:var(--gate-fg);margin-top:6px;line-height:1.45}
+.y-why::before{content:"잠김 · "; font-weight:700}
+
+/* Badge C3 */
+.y-badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--r-xs);font-size:12px;font-weight:700;border:1px solid;white-space:nowrap;line-height:1}
+.y-badge svg{width:12px;height:12px}
+.y-badge.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-border)}
+.y-badge.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-border)}
+.y-badge.hold{background:var(--hold-bg);color:var(--hold-fg);border-color:var(--hold-border)}
+.y-badge.gate{background:var(--gate-bg);color:var(--gate-fg);border-color:var(--gate-border)}
+button.y-badge{cursor:pointer;font-family:inherit}
+button.y-badge:hover{filter:brightness(.97)}
+
+/* D-Day chip */
+.y-dday{display:inline-flex;align-items:baseline;gap:2px;font-variant-numeric:tabular-nums;font-weight:800;font-size:14px;padding:3px 8px;border-radius:7px;background:var(--surface-2);color:var(--fg-2)}
+.y-dday.soon{background:var(--warn-bg);color:var(--warn-fg)}
+.y-dday.urgent{background:var(--gate-bg);color:var(--gate-fg)}
+.y-dday.changed{box-shadow:inset 0 0 0 1.5px currentColor}
+.y-dday .was{font-weight:500;font-size:11px;text-decoration:line-through;opacity:.7;margin-right:4px}
+
+/* Gate block C2 */
+.y-gate{position:relative;border:1.5px solid var(--gate-border);background:var(--gate-bg);border-radius:var(--r-md);padding:16px 18px 16px 18px;color:var(--fg)}
+.y-gate .hd{display:flex;align-items:flex-start;gap:10px}
+.y-gate .ic{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gate-strong);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:1px}
+:root[data-theme="dark"] .y-gate .ic{color:#2C1514}
+.y-gate .gid{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--gate-fg);background:var(--surface);border:1px solid var(--gate-border);border-radius:4px;padding:1px 6px;margin-right:6px}
+.y-gate .ttl{font-weight:700;font-size:15px;line-height:1.45}
+.y-gate dl{display:grid;grid-template-columns:68px 1fr;gap:4px 10px;margin:12px 0 14px 32px;font-size:13.5px}
+.y-gate dt{color:var(--gate-fg);font-weight:600}
+.y-gate dd{margin:0;color:var(--fg-2)}
+.y-gate .acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:32px}
+.y-gate.sent{border-style:dashed}
+.y-gate.sent .ic{background:var(--warn-fg)}
+.y-gate .state{font-size:12px;color:var(--warn-fg);font-weight:700;margin-left:32px;margin-bottom:10px;display:none}
+.y-gate.sent .state{display:block}
+/* Fallback block — 중립, 점선 */
+.y-fallback{border:1.5px dashed var(--fallback-border);background:var(--fallback-bg);border-radius:var(--r-md);padding:14px 16px;color:var(--fallback-fg)}
+.y-fallback .ttl{font-weight:700;font-size:14.5px;display:flex;gap:8px;align-items:center}
+.y-fallback .ttl::before{content:"↪";font-weight:800;color:var(--fg-3)}
+.y-fallback p{font-size:13.5px;color:var(--fg-2);margin:6px 0 10px 22px}
+.y-fallback .acts{margin-left:22px;display:flex;gap:8px;flex-wrap:wrap}
+/* Wall + fallback combined (G3) */
+.y-split{display:grid;grid-template-columns:1fr;gap:0;border-radius:var(--r-md);overflow:hidden;border:1.5px solid var(--gate-border)}
+.y-split .wall{background:var(--gate-bg);padding:16px 18px}
+.y-split .by{background:var(--surface);padding:14px 18px;border-top:1.5px dashed var(--fallback-border)}
+/* Info notice (변동) */
+.y-notice{border:1px solid var(--info-border);background:var(--info-bg);border-radius:var(--r-md);padding:14px 16px;color:var(--info-fg);font-size:14px}
+.y-notice b{display:block;color:var(--fg);margin-bottom:2px}
+
+/* Progress rail C1 */
+.y-rail{display:flex;align-items:center;gap:0;list-style:none;margin:0;padding:0;counter-reset:st}
+.y-rail li{flex:1;display:flex;flex-direction:column;gap:6px;position:relative;font-size:12px;color:var(--fg-3);min-width:0}
+.y-rail li .bar{height:4px;border-radius:99px;background:var(--line-strong);margin-right:4px}
+.y-rail li.done .bar{background:var(--brand-400)}
+.y-rail li.now .bar{background:var(--brand-600)}
+.y-rail li.now{color:var(--fg);font-weight:700}
+.y-rail li.blocked .bar{background:var(--gate-border)}
+.y-rail li.blocked{color:var(--gate-fg);font-weight:700}
+.y-rail li .gid{font-family:var(--font-mono);font-size:10.5px;margin-left:4px;background:var(--gate-bg);border:1px solid var(--gate-border);border-radius:3px;padding:0 4px}
+.y-rail li span.n{font-family:var(--font-mono);margin-right:3px}
+/* Queue counter */
+.y-queue{display:flex;gap:8px;flex-wrap:wrap}
+.y-queue .q{display:flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line-strong);font-size:13px;color:var(--fg-2)}
+.y-queue .q b{font-variant-numeric:tabular-nums;font-size:15px;color:var(--fg)}
+.y-queue .q.alert{border-color:var(--warn-border);background:var(--warn-bg);color:var(--warn-fg)}
+.y-queue .q.alert b{color:var(--warn-fg)}
+.y-queue .q.err{border-color:var(--gate-border);background:var(--gate-bg);color:var(--gate-fg)}
+.y-queue .q.err b{color:var(--gate-fg)}
+
+/* Inputs */
+.y-field{display:flex;flex-direction:column;gap:6px}
+.y-field label{font-size:13px;font-weight:600;color:var(--fg-2)}
+.y-field label .req{color:var(--gate-strong);margin-left:2px}
+.y-input,.y-select{height:52px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--surface);padding:0 16px;font:inherit;font-size:16px;color:var(--fg);width:100%;
+  transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+.y-input:focus,.y-select:focus{outline:0;border-color:var(--brand-600);box-shadow:0 0 0 4px rgba(42,79,214,.15)}
+.y-input[aria-invalid="true"],.y-select[aria-invalid="true"]{border-color:var(--gate-border);background:var(--gate-bg)}
+.y-input::placeholder{color:transparent} /* U5: placeholder 금지 — 결측은 빈칸 */
+.y-help{font-size:12.5px;color:var(--fg-3)}
+.y-err{font-size:12.5px;color:var(--gate-fg);font-weight:600}
+/* Checkbox (consent) */
+.y-check{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;transition:border-color var(--t-fast)}
+.y-check:has(input:checked){border-color:var(--brand-500);background:var(--accent-soft)}
+.y-check input{appearance:none;flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line-strong);background:var(--surface);margin:1px 0 0;display:grid;place-items:center;cursor:pointer}
+.y-check input:checked{background:var(--brand-600);border-color:var(--brand-600)}
+.y-check input:checked::after{content:"";width:11px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.y-check .t{font-weight:600;font-size:14.5px}
+.y-check .d{font-size:12.5px;color:var(--fg-3)}
+.y-check .sens{font-size:11px;font-weight:700;color:var(--warn-fg);background:var(--warn-bg);border-radius:4px;padding:1px 5px;margin-left:6px}
+/* Radio segmented */
+.y-seg{display:inline-flex;padding:4px;background:var(--surface-2);border-radius:12px;gap:2px}
+.y-seg label{position:relative}
+.y-seg input{position:absolute;opacity:0}
+.y-seg span{display:block;padding:8px 14px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--fg-2);cursor:pointer}
+.y-seg input:checked + span{background:var(--surface);color:var(--fg);box-shadow:var(--e-1)}
+.y-seg input:focus-visible + span{outline:3px solid var(--focus)}
+/* Tabs */
+.y-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.y-tabs button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--fg-3);padding:10px 12px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.y-tabs button[aria-selected="true"]{color:var(--fg);border-color:var(--fg)}
+.y-tabpanel{padding:16px 2px}
+.y-tabpanel[hidden]{display:none}
+/* Masking C7 */
+.y-mask{font-family:var(--font-mono);font-size:.92em;letter-spacing:.02em;background:repeating-linear-gradient(-45deg,var(--surface-2) 0 4px,transparent 4px 8px);padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--fg-2)}
+.y-range{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.y-range i{font-style:normal;font-size:11px;color:var(--fg-3);font-weight:500}
+/* Evidence chip C5 trigger */
+.y-evi{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line-strong);font:inherit;font-size:12px;font-weight:600;color:var(--fg-2);cursor:pointer}
+.y-evi::before{content:"§";font-family:var(--font-editorial);font-weight:700;color:var(--accent)}
+.y-evi:hover{border-color:var(--accent);color:var(--accent)}
+/* Policy card */
+.y-pcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.y-pcard .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.y-pcard h4{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.y-pcard .org{font-size:12px;color:var(--fg-3)}
+.y-pcard .amt{font-size:22px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.y-pcard .amt small{font-size:13px;font-weight:600;color:var(--fg-3);margin-left:2px}
+.y-pcard .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.y-pcard.unverified{border-color:var(--warn-border)}
+.y-pcard .why{font-size:12.5px;color:var(--warn-fg);background:var(--warn-bg);border-radius:8px;padding:8px 10px}
+/* Toast (비차단 성공 통지 전용) */
+.y-toast{display:inline-flex;align-items:center;gap:10px;background:#27261F;color:#F3F1EB;padding:12px 16px;border-radius:12px;font-size:14px;box-shadow:var(--e-3)}
+.y-toast::before{content:"✓";width:20px;height:20px;border-radius:50%;background:#12B76A;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+/* Global banner */
+.y-banner{display:flex;gap:12px;align-items:center;padding:10px 16px;background:#27261F;color:#F3F1EB;font-size:13.5px;border-radius:10px}
+.y-banner b{color:#FEC84B}
+/* Drawer */
+.y-scrim{position:fixed;inset:0;background:rgba(25,24,19,.42);z-index:50;opacity:0;pointer-events:none;transition:opacity var(--t-base)}
+.y-drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--surface);z-index:51;box-shadow:var(--e-3);transform:translateX(100%);transition:transform var(--t-slow) var(--ease);display:flex;flex-direction:column}
+body.drawer-open .y-scrim{opacity:1;pointer-events:auto}
+body.drawer-open .y-drawer{transform:none}
+.y-drawer header{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.y-drawer .body{padding:20px 22px;overflow:auto;display:flex;flex-direction:column;gap:16px;font-size:14px}
+.y-drawer .kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px}
+.y-drawer .kv dt{color:var(--fg-3);font-size:13px}
+.y-drawer .kv dd{margin:0;font-weight:500}
+.y-drawer blockquote{margin:0;padding:14px 16px;background:var(--surface-2);border-radius:10px;font-family:var(--font-editorial);font-size:14.5px;line-height:1.75;border-left:3px solid var(--accent)}
+.y-drawer blockquote mark{background:#FEC84B66;color:inherit;padding:0 2px}
+
+/* Device frames */
+.devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start}
+.phone{background:var(--bg);border:10px solid #191813;border-radius:40px;overflow:hidden;box-shadow:var(--e-3);max-width:360px;width:100%;margin:0 auto}
+:root[data-theme="dark"] .phone{border-color:#3B3932}
+.phone .bar{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:11px;font-weight:700;background:var(--surface)}
+.phone .appbar{display:flex;align-items:center;gap:10px;padding:10px 18px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.phone .appbar h5{margin:0;font-size:16px;font-weight:700;flex:1}
+.phone .screen{padding:18px;display:flex;flex-direction:column;gap:14px;min-height:540px}
+.phone .screen h6{margin:0;font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.35}
+.phone .cta{position:sticky;bottom:0;padding:12px 18px 20px;background:linear-gradient(transparent,var(--bg) 30%);display:flex;flex-direction:column;gap:8px}
+.cap-scr{text-align:center;font-size:13px;color:var(--fg-3);margin-top:12px}
+.cap-scr b{color:var(--fg);font-family:var(--font-mono);font-size:12px;margin-right:6px}
+.desk{border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;box-shadow:var(--e-2);background:var(--bg)}
+.desk .chrome{height:34px;display:flex;align-items:center;gap:6px;padding:0 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.desk .chrome i{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}
+.desk .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 22px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.desk .wb{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding:22px}
+
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:flex;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:14px}
+.chk li::before{content:"";flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--brand-500);margin-top:2px;background:var(--accent-soft)}
+.chk li b{white-space:nowrap}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.copied{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;transition:all var(--t-base);z-index:80;pointer-events:none}
+.copied.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media (max-width:1100px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr}
+  .desk .wb{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .side{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:20px 16px}
+  .side nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}
+  .side nav a{white-space:nowrap;flex:none}
+  .side .ver{margin-bottom:12px}
+  main{padding:0 16px 80px}
+  .hero h1{font-size:38px}
+  .sec > h2{font-size:27px}
+  .g2,.g4{grid-template-columns:1fr}
+  .ramp{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .type-row{grid-template-columns:1fr;gap:4px}
+  .type-row .spec{text-align:left}
+  .meta-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="side">
+  <div class="logo"><div class="mark" aria-hidden="true">청</div>청년정책매칭</div>
+  <div class="ver">STYLE GUIDE · v1.0 · 2026-10-17</div>
+  <nav aria-label="목차">
+    <a href="#ref"><span>01</span>레퍼런스 3안</a>
+    <a href="#fit"><span>02</span>적합도 분석</a>
+    <a href="#principle"><span>03</span>디자인 원칙</a>
+    <a href="#color"><span>04</span>컬러</a>
+    <a href="#type"><span>05</span>타이포그래피</a>
+    <a href="#space"><span>06</span>간격·형태·모션</a>
+    <a href="#voice"><span>07</span>보이스 & 문구</a>
+    <a href="#comp"><span>08</span>공통 컴포넌트 C1–C7</a>
+    <a href="#base"><span>09</span>기본 요소</a>
+    <a href="#screens"><span>10</span>화면 패턴</a>
+    <a href="#gatemap"><span>11</span>게이트 → UI 매핑</a>
+    <a href="#a11y"><span>12</span>접근성</a>
+    <a href="#dodont"><span>13</span>Do & Don't</a>
+    <a href="#tokens"><span>14</span>디자인 토큰</a>
+  </nav>
+  <div class="theme" role="group" aria-label="테마">
+    <button data-t="auto" aria-pressed="true">자동</button>
+    <button data-t="light" aria-pressed="false">라이트</button>
+    <button data-t="dark" aria-pressed="false">다크</button>
+  </div>
+</aside>
+
+<main>
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div>
+    <div class="eyebrow">SD_05 · Style Guide</div>
+    <h1>받을 수 있는 혜택을,<br><em>쉬운 말</em>로 끝까지.</h1>
+    <p>청년정책매칭플랫폼(YPM)의 시각·상호작용 규칙입니다. SD_02 UI/UX 설계서의 원칙 U1–U7과 공통 컴포넌트 C1–C7, SD_01의 게이트 G0–G5를 화면에서 일관되게 구현하기 위한 기준이며, 이 문서의 모든 예시는 실제 토큰으로 렌더링됩니다.</p>
+  </div>
+  <dl class="meta-grid">
+    <div><dt>근거 문서</dt><dd>SD_01 · SD_02 · SD_04 · UC_00–09</dd></div>
+    <div><dt>주 레퍼런스</dt><dd>토스 (Toss) 앱 경험</dd></div>
+    <div><dt>보조 레퍼런스</dt><dd>KRDS · GOV.UK Design System</dd></div>
+    <div><dt>대상 화면</dt><dd>HOME · S0–S7 · 출처 드로어</dd></div>
+  </dl>
+</header>
+
+<!-- ============ 01 REFERENCES ============ -->
+<section class="sec" id="ref">
+  <div class="eyebrow">01 · Reference</div>
+  <h2>이 서비스에 어울리는 레퍼런스 3안</h2>
+  <p class="lede">YPM은 <b>청년 개인</b>(S1–S5)이 쓰는 소비자 앱이면서, 동시에 <b>공공 데이터·민감정보·검수 게이트</b>를 다루는 준(準)공공 서비스입니다. 그래서 "친근함"과 "신뢰·차단의 명확성"을 각각 대표하는 세 서비스를 후보로 골랐습니다.</p>
+
+  <div class="grid g3">
+    <article class="card ref pick">
+      <span class="ribbon">최종 선정</span>
+      <div class="rk">안 A · 핀테크 소비자 앱</div>
+      <h3>토스 (Toss)</h3>
+      <div class="kind">toss.im · 토스 앱 / Toss Design System</div>
+      <div class="thumb" aria-hidden="true">
+        <div style="font-size:11px;color:var(--fg-3)">숨은 지원금 찾기</div>
+        <div style="font-size:19px;font-weight:800;letter-spacing:-.03em;margin:4px 0 10px;line-height:1.3">받을 수 있는 혜택<br><span style="color:var(--brand-600)">3건</span>을 찾았어요</div>
+        <div style="display:flex;gap:6px"><span class="y-badge ok">검증됨</span><span class="y-dday soon">D-5</span></div>
+        <div style="position:absolute;left:14px;right:14px;bottom:12px;height:34px;border-radius:9px;background:var(--brand-600)"></div>
+      </div>
+      <div><div class="lbl">왜 어울리나</div>
+      <ul>
+        <li>실제로 "숨은 지원금 찾기"를 운영 — 청년이 이미 익숙한 멘탈 모델</li>
+        <li>한 화면 한 질문, 큰 숫자, 쉬운 말 — UC6 쉬운 해설과 동일한 지향</li>
+        <li>마이데이터 동의·민감정보 마스킹 UX가 성숙(U3·U6)</li>
+      </ul></div>
+      <div><div class="lbl">주의할 점</div>
+      <ul>
+        <li>토스트·바텀시트로 빠르게 넘기는 관성 → <b>게이트에는 금지</b>(U1)</li>
+        <li>운영자·전문가용 고밀도 화면(S0·S6·S7) 패턴은 약함</li>
+      </ul></div>
+    </article>
+
+    <article class="card ref">
+      <div class="rk">안 B · 정부 표준 디자인 시스템</div>
+      <h3>KRDS</h3>
+      <div class="kind">krds.go.kr · 범정부 UI/UX 디자인 시스템</div>
+      <div class="thumb" aria-hidden="true">
+        <div style="height:6px;width:60%;background:#1D3688;border-radius:2px;margin-bottom:10px"></div>
+        <div style="display:flex;gap:4px;margin-bottom:10px">
+          <i style="flex:1;height:4px;background:#2A4FD6;border-radius:2px"></i><i style="flex:1;height:4px;background:#2A4FD6;border-radius:2px"></i><i style="flex:1;height:4px;background:var(--line-strong);border-radius:2px"></i><i style="flex:1;height:4px;background:var(--line-strong);border-radius:2px"></i></div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px">2단계 / 4 · 신청 정보 입력</div>
+        <div style="height:30px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--surface);margin-bottom:6px"></div>
+        <div style="height:30px;border:1.5px solid #D92D20;border-radius:6px;background:var(--gate-bg)"></div>
+      </div>
+      <div><div class="lbl">왜 어울리나</div>
+      <ul>
+        <li>공공 서비스 접근성·명암비·키보드 규칙이 체계화(§13 접근성)</li>
+        <li>단계 표시기·오류 요약 등 행정 흐름 패턴 → 진행 레일(C1)과 일치</li>
+        <li>B2G 제휴(지자체, S7)에 신뢰감 있는 톤</li>
+      </ul></div>
+      <div><div class="lbl">주의할 점</div>
+      <ul>
+        <li>톤이 딱딱해 19–34세 청년의 자발적 재방문 동기가 약함</li>
+        <li>정보 밀도가 높아 "쉬운 해설" 가치와 충돌 가능</li>
+      </ul></div>
+    </article>
+
+    <article class="card ref">
+      <div class="rk">안 C · 해외 공공 서비스 표준</div>
+      <h3>GOV.UK Design System</h3>
+      <div class="kind">design-system.service.gov.uk</div>
+      <div class="thumb" aria-hidden="true">
+        <div style="border:3px solid #D92D20;padding:8px 10px;background:var(--surface);margin-bottom:10px">
+          <div style="font-size:12px;font-weight:800">There is a problem</div>
+          <div style="font-size:11px;color:#B42318;text-decoration:underline">가구원 수를 입력하세요</div></div>
+        <div style="border-left:5px solid #D92D20;padding-left:8px">
+          <div style="font-size:11px;font-weight:700">가구원 수</div>
+          <div style="height:26px;border:2px solid #191813;margin-top:4px;background:var(--surface)"></div></div>
+      </div>
+      <div><div class="lbl">왜 어울리나</div>
+      <ul>
+        <li>오류를 <b>사라지지 않는 요약 블록</b>으로 표시 — U1·G2와 정확히 일치</li>
+        <li>"Plain English" 문구 규칙 → UC6 해설 문체 기준으로 유용</li>
+        <li>Task list / Check answers → 서류 체크리스트·동의 확인</li>
+      </ul></div>
+      <div><div class="lbl">주의할 점</div>
+      <ul>
+        <li>한글 타이포·국내 사용자 관습과 거리가 있음</li>
+        <li>장식 없는 극단적 실용성 — 브랜드 정서가 약함</li>
+      </ul></div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 02 FIT ============ -->
+<section class="sec" id="fit">
+  <div class="eyebrow">02 · Fit Analysis</div>
+  <h2>적합도 분석 — 왜 토스인가</h2>
+  <p class="lede">SD_02의 원칙 U1–U7과 서비스 특성(주 사용자·핵심 가치)을 평가 축으로 삼아 5점 척도로 비교했습니다. 청년 사용자 여정(S1→S5)이 트래픽의 대부분을 차지하므로 사용자 적합 축에 가중치 ×2를 주었습니다.</p>
+
+  <div class="tbl-wrap">
+  <table class="t">
+    <thead><tr><th>평가 축</th><th>근거</th><th class="num">가중</th><th class="num">토스</th><th class="num">KRDS</th><th class="num">GOV.UK</th></tr></thead>
+    <tbody>
+      <tr><td>청년(19–34) 친숙도·재방문 동기</td><td><span class="src">UC_00 주 액터</span></td><td class="num">×2</td><td class="num"><b>5</b></td><td class="num">2</td><td class="num">2</td></tr>
+      <tr><td>쉬운 말·요약 문체</td><td><span class="src">UC6 · BR-EXP-01</span></td><td class="num">×2</td><td class="num"><b>5</b></td><td class="num">3</td><td class="num"><b>5</b></td></tr>
+      <tr><td>마이데이터 동의·철회 UX</td><td><span class="src">U3 · G3</span></td><td class="num">×1</td><td class="num"><b>5</b></td><td class="num">4</td><td class="num">3</td></tr>
+      <tr><td>민감정보 마스킹·출처 공개</td><td><span class="src">U6 · C5 · C7</span></td><td class="num">×1</td><td class="num"><b>5</b></td><td class="num">3</td><td class="num">3</td></tr>
+      <tr><td>게이트를 사라지지 않는 벽으로</td><td><span class="src">U1 · C2 · C4</span></td><td class="num">×1</td><td class="num">2</td><td class="num">4</td><td class="num"><b>5</b></td></tr>
+      <tr><td>차단 vs 폴백 시각 구분</td><td><span class="src">U5 · G2/G3</span></td><td class="num">×1</td><td class="num">3</td><td class="num">4</td><td class="num">4</td></tr>
+      <tr><td>검증 상태 배지</td><td><span class="src">U2 · C3</span></td><td class="num">×1</td><td class="num">4</td><td class="num">3</td><td class="num">3</td></tr>
+      <tr><td>진행 위치·막힌 지점 상시 표시</td><td><span class="src">U7 · C1</span></td><td class="num">×1</td><td class="num">3</td><td class="num">4</td><td class="num">4</td></tr>
+      <tr><td>D-Day·숫자 가독성</td><td><span class="src">S5 · UC7</span></td><td class="num">×1</td><td class="num"><b>5</b></td><td class="num">3</td><td class="num">3</td></tr>
+      <tr><td>운영·전문가 고밀도 화면</td><td><span class="src">S0 · S6 · S7</span></td><td class="num">×1</td><td class="num">2</td><td class="num">3</td><td class="num">3</td></tr>
+      <tr><td>접근성 체계</td><td><span class="src">SD_02 §13</span></td><td class="num">×1</td><td class="num">3</td><td class="num"><b>5</b></td><td class="num"><b>5</b></td></tr>
+      <tr><td>한글 타이포·국내 관습</td><td>—</td><td class="num">×1</td><td class="num"><b>5</b></td><td class="num"><b>5</b></td><td class="num">1</td></tr>
+      <tr class="total"><td colspan="3">가중 합계 (만점 70)</td><td class="num">57</td><td class="num">48</td><td class="num">48</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="grid g3" style="margin-top:20px">
+    <div class="card"><div class="lbl muted" style="font-size:12px;font-weight:700">토스</div><div style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums">57<small class="muted" style="font-size:14px"> / 70</small></div><div class="score-bar"><i style="width:81%"></i></div></div>
+    <div class="card"><div class="lbl muted" style="font-size:12px;font-weight:700">KRDS</div><div style="font-size:30px;font-weight:800">48<small class="muted" style="font-size:14px"> / 70</small></div><div class="score-bar"><i style="width:69%;background:var(--n-400)"></i></div></div>
+    <div class="card"><div class="lbl muted" style="font-size:12px;font-weight:700">GOV.UK</div><div style="font-size:30px;font-weight:800">48<small class="muted" style="font-size:14px"> / 70</small></div><div class="score-bar"><i style="width:69%;background:var(--n-400)"></i></div></div>
+  </div>
+
+  <div class="callout">
+    <h4>결론 — "토스의 얼굴, 공공 서비스의 골격"</h4>
+    <p style="margin:0">핵심 가치 3가지(자동 스크리닝·마감 관리·쉬운 해설)가 모두 청년 개인 경험에 있으므로 <b>토스를 주 레퍼런스</b>로 삼습니다. 다만 토스가 약한 축(U1 게이트 벽, U5 차단/폴백, 접근성)은 점수가 높은 <b>GOV.UK의 오류 블록 원칙</b>과 <b>KRDS의 접근성·단계 표시 규칙</b>으로 보완합니다. 점수 차이는 대부분 사용자 적합 가중치에서 나왔고, 원칙 축만 보면 세 안이 비슷합니다. 그래서 이 조합이 필요합니다.</p>
+  </div>
+
+  <h3 class="sub">토스에서 가져오는 것 / 바꾸는 것 <span class="tag">ADAPT</span></h3>
+  <div class="tbl-wrap">
+  <table class="t">
+    <thead><tr><th>토스 패턴</th><th>YPM 결정</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>한 화면 한 질문 + 하단 고정 CTA</td><td><b>채택</b> — S1·S2 온보딩</td><td>입력 부담 감소, 모바일 엄지 영역</td></tr>
+      <tr><td>큰 숫자 헤드라인 ("3건 찾았어요")</td><td><b>채택</b> — S3 결과 요약, D-Day</td><td>성과를 한눈에 — 미수령 지원금 해소</td></tr>
+      <tr><td>해요체·짧은 문장</td><td><b>채택</b> — 사용자 화면 전체</td><td>UC6 쉬운 해설과 일관된 목소리</td></tr>
+      <tr><td>토스트로 오류·경고 알림</td><td><b>금지</b> → C2 차단 블록</td><td>U1 "사라지는 것은 벽이 아니다"</td></tr>
+      <tr><td>비활성 버튼은 회색만</td><td><b>변경</b> → 자물쇠 + 사유 문구(C4)</td><td>SD_02 §12 사상 규칙 2</td></tr>
+      <tr><td>바텀시트 상세</td><td><b>변경</b> → 출처 드로어(C5)</td><td>화면 전환 없이 원천·룰셋 버전 확인</td></tr>
+      <tr><td>강한 원색 블루 브랜딩</td><td><b>변경</b> → 정책 블루 + 한지 웜그레이</td><td>공공 신뢰감, 자체 아이덴티티</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 03 PRINCIPLES ============ -->
+<section class="sec" id="principle">
+  <div class="eyebrow">03 · Principles</div>
+  <h2>시각 원칙 — U1–U7을 눈에 보이게</h2>
+  <p class="lede">SD_02 §1의 원칙을 "어떤 모양·색·위치로 그리는가"로 옮겼습니다. 모든 컴포넌트 결정은 이 표로 거슬러 올라갈 수 있어야 합니다.</p>
+  <div class="grid g4">
+    <div class="card"><div class="eyebrow">U1</div><h4 style="margin:6px 0">벽은 사라지지 않는다</h4><p class="muted" style="font-size:13.5px;margin:0">게이트 = 1.5px 적색 테두리 블록. 자동 닫힘·애니메이션 퇴장 없음. 다음 버튼은 반드시 잠금.</p></div>
+    <div class="card"><div class="eyebrow">U2</div><h4 style="margin:6px 0">상태는 값 옆에</h4><p class="muted" style="font-size:13.5px;margin:0">검증 배지는 정책명·수치 바로 옆. 페이지 상단 일괄 경고로 대체하지 않는다.</p></div>
+    <div class="card"><div class="eyebrow">U3</div><h4 style="margin:6px 0">동의는 낱개로</h4><p class="muted" style="font-size:13.5px;margin:0">범위별 체크 카드. 기본값은 모두 해제. "전체 동의"는 보조 액션.</p></div>
+    <div class="card"><div class="eyebrow">U4</div><h4 style="margin:6px 0">남의 권한은 «요청»</h4><p class="muted" style="font-size:13.5px;margin:0">해제 주체가 타 역할이면 적색 외곽선 Request 버튼. 직접 해제 버튼 자체를 두지 않는다.</p></div>
+    <div class="card"><div class="eyebrow">U5</div><h4 style="margin:6px 0">벽은 실선, 우회는 점선</h4><p class="muted" style="font-size:13.5px;margin:0">차단 = 적색 실선 / 폴백 = 회색 점선 + ↪ 기호. 색과 선 모양 이중 구분.</p></div>
+    <div class="card"><div class="eyebrow">U6</div><h4 style="margin:6px 0">가리고, 출처를 연다</h4><p class="muted" style="font-size:13.5px;margin:0">민감값은 사선 패턴 마스크·범위 표기. 근거는 § 칩 → 드로어.</p></div>
+    <div class="card"><div class="eyebrow">U7</div><h4 style="margin:6px 0">지금 어디, 어디서 막힘</h4><p class="muted" style="font-size:13.5px;margin:0">청년 여정은 진행 레일, 운영·전문가·제휴사는 큐 카운터. 상단 고정.</p></div>
+    <div class="card" style="background:var(--surface-2);box-shadow:none"><div class="eyebrow" style="color:var(--fg-3)">+ 토스 계승</div><h4 style="margin:6px 0">쉽게, 크게, 하나씩</h4><p class="muted" style="font-size:13.5px;margin:0">한 화면 한 과업, 핵심 숫자는 크게, 문장은 해요체로 짧게.</p></div>
+  </div>
+</section>
+
+<!-- ============ 04 COLOR ============ -->
+<section class="sec" id="color">
+  <div class="eyebrow">04 · Color</div>
+  <h2>컬러</h2>
+  <p class="lede">브랜드는 <b>정책 블루</b> 하나만 강하게 쓰고, 바탕은 SD_02 다이어그램 배경(#F3F1EB)에서 이어받은 <b>한지 웜그레이</b>로 공문서의 차가움을 덜어냅니다. 의미색은 게이트·검증 상태 전용이며 장식에 쓰지 않습니다. 스와치를 누르면 HEX가 복사됩니다.</p>
+
+  <h3 class="sub">Brand · 정책 블루 <span class="tag">--brand-*</span></h3>
+  <div class="ramp" data-ramp="brand"></div>
+  <p class="muted" style="font-size:13px;margin-top:10px">주 액션 = <code>brand-600</code> (흰 글자 대비 6.6:1), hover = <code>brand-700</code>, 선택 배경 = <code>brand-50</code>. 다크 모드 액센트 = <code>brand-300</code>.</p>
+
+  <h3 class="sub">Neutral · 한지 웜그레이 <span class="tag">--n-*</span></h3>
+  <div class="ramp" data-ramp="n"></div>
+
+  <h3 class="sub">Semantic · 게이트·검증·폴백 <span class="tag">STATE ONLY</span></h3>
+  <div class="sem">
+    <div class="sw"><div class="chip" style="background:var(--gate-bg);color:var(--gate-fg);border-bottom:1.5px solid var(--gate-border)">차단 Gate</div><div class="info">G0–G5 차단 블록, Request 버튼, 막힌 레일 단계<code>gate-bg #FEF3F2 · border #D92D20 · fg #912018</code></div></div>
+    <div class="sw"><div class="chip" style="background:var(--fallback-bg);color:var(--fallback-fg);border-bottom:1.5px dashed var(--fallback-border)">↪ 폴백 Fallback</div><div class="info">G3 프로필만 계속, UC6/UC7 E1 대체 경로<code>bg #F3F1EB · border #8F8A7D (dashed)</code></div></div>
+    <div class="sw"><div class="chip" style="background:var(--ok-bg);color:var(--ok-fg);border-bottom:1.5px solid var(--ok-border)">검증됨 Verified</div><div class="info">전문가 판정 완료 룰셋<code>ok-bg #ECFDF3 · fg #067647</code></div></div>
+    <div class="sw"><div class="chip" style="background:var(--warn-bg);color:var(--warn-fg);border-bottom:1.5px solid var(--warn-border)">검증 필요 Needs review</div><div class="info">미검증 룰셋 기반 결과, D-7 이내<code>warn-bg #FFFAEB · fg #B54708</code></div></div>
+    <div class="sw"><div class="chip" style="background:var(--hold-bg);color:var(--hold-fg);border-bottom:1.5px solid var(--hold-border)">보류 On hold</div><div class="info">G1 자동 룰셋화 보류 (S0·S6 전용)<code>hold-bg #F1F0F6 · fg #4E4B66</code></div></div>
+    <div class="sw"><div class="chip" style="background:var(--info-bg);color:var(--info-fg);border-bottom:1.5px solid var(--info-border)">변동 Info</div><div class="info">조기 마감 등 일정 변동 안내<code>info-bg #EEF3FF · fg #1D3688</code></div></div>
+  </div>
+
+  <h3 class="sub">D-Day 단계 색 <span class="tag">S3 · S5</span></h3>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <span class="y-dday">D-30</span><span class="muted" style="font-size:13px">8일 이상 · neutral</span>
+    <span class="y-dday soon">D-7</span><span class="muted" style="font-size:13px">4–7일 · warn</span>
+    <span class="y-dday urgent">D-3</span><span class="muted" style="font-size:13px">0–3일 · gate</span>
+    <span class="y-dday urgent changed"><span class="was">D-12</span>D-5</span><span class="muted" style="font-size:13px">조기 마감 변동 · 외곽선 + 이전 값 취소선</span>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin-top:8px">※ 단계 경계(7일·3일)는 UC7 "알림 단계 간격" 미확정 항목(SD_02 §14)에 맞춰 L2에서 조정합니다.</p>
+
+  <h3 class="sub">명암비 검증 <span class="tag">WCAG 2.2 AA</span></h3>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>조합</th><th>용도</th><th class="num">대비</th><th>판정</th></tr></thead>
+    <tbody>
+      <tr><td><code>#FFFFFF</code> on <code>brand-600 #2A4FD6</code></td><td>주 버튼</td><td class="num">6.6 : 1</td><td>AA ✓</td></tr>
+      <tr><td><code>gate-fg #912018</code> on <code>gate-bg #FEF3F2</code></td><td>차단 블록 본문</td><td class="num">8.0 : 1</td><td>AAA ✓</td></tr>
+      <tr><td><code>warn-fg #B54708</code> on <code>warn-bg #FFFAEB</code></td><td>검증 필요 배지</td><td class="num">5.2 : 1</td><td>AA ✓</td></tr>
+      <tr><td><code>ok-fg #067647</code> on <code>ok-bg #ECFDF3</code></td><td>검증됨 배지</td><td class="num">5.4 : 1</td><td>AA ✓</td></tr>
+      <tr><td><code>n-500 #6B675C</code> on <code>bg #FBFAF7</code></td><td>보조 텍스트 최저치</td><td class="num">5.4 : 1</td><td>AA ✓</td></tr>
+      <tr><td><code>n-400 #8F8A7D</code> on <code>#FFFFFF</code></td><td>테두리·아이콘 전용 (텍스트 금지)</td><td class="num">3.4 : 1</td><td>비텍스트 3:1 ✓</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 05 TYPE ============ -->
+<section class="sec" id="type">
+  <div class="eyebrow">05 · Typography</div>
+  <h2>타이포그래피</h2>
+  <p class="lede">제품 UI는 <b>Pretendard</b> 한 서체로 통일합니다(토스 계열의 가독성, 오픈 라이선스, 가변 굵기). 숫자는 항상 <code>tabular-nums</code>로 정렬합니다. 공고 <b>원문 인용</b>에만 명조 계열 <b>고운바탕</b>을 써서 "원문"과 "쉬운 해설"을 서체로 구분합니다.</p>
+
+  <div class="type-row"><div class="k">display / 32</div><div style="font-size:32px;font-weight:800;line-height:1.3;letter-spacing:-.03em">받을 수 있는 혜택 3건</div><div class="spec">32/42 · 800 · -0.03em</div></div>
+  <div class="type-row"><div class="k">title-1 / 24</div><div style="font-size:24px;font-weight:700;line-height:1.4;letter-spacing:-.025em">가구원 수를 알려주세요</div><div class="spec">24/34 · 700 · -0.025em</div></div>
+  <div class="type-row"><div class="k">title-2 / 20</div><div style="font-size:20px;font-weight:700;line-height:1.4;letter-spacing:-.02em">천안 청년월세 지원</div><div class="spec">20/28 · 700 · -0.02em</div></div>
+  <div class="type-row"><div class="k">title-3 / 17</div><div style="font-size:17px;font-weight:700;line-height:1.5">준비 체크리스트</div><div class="spec">17/26 · 700</div></div>
+  <div class="type-row"><div class="k">body-1 / 16</div><div style="font-size:16px;line-height:1.65">만 19~34세 무주택 청년에게 월세 일부를 최대 12개월 지원해요.</div><div class="spec">16/26 · 400 — 입력·해설 본문</div></div>
+  <div class="type-row"><div class="k">body-2 / 14.5</div><div style="font-size:14.5px;line-height:1.6">이 결과는 아직 전문가가 확인하지 않은 기준으로 찾았어요.</div><div class="spec">14.5/23 · 400 — 블록 본문</div></div>
+  <div class="type-row"><div class="k">caption / 12.5</div><div style="font-size:12.5px;line-height:1.5;color:var(--fg-3)">룰셋 v3.2 · 2026-10-14 수집 · 온통청년</div><div class="spec">12.5/18 · 400~600</div></div>
+  <div class="type-row"><div class="k">number / 28</div><div style="font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums">월 200,000<span style="font-size:15px;color:var(--fg-3);font-weight:600">원</span></div><div class="spec">28 · 800 · tnum — 금액·D-Day</div></div>
+  <div class="type-row"><div class="k">mono / 12</div><div style="font-family:var(--font-mono);font-size:12px">G2 · POL-2026-0412 · M-8841</div><div class="spec">JetBrains Mono — ID 전용</div></div>
+  <div class="type-row"><div class="k">quote / 15</div><div style="font-family:var(--font-editorial);font-size:15px;line-height:1.8">「신청일 현재 천안시에 주민등록을 둔 만 19세 이상 34세 이하 무주택 청년」</div><div class="spec">Gowun Batang 15/27 — 원문 인용만</div></div>
+
+  <h3 class="sub">규칙</h3>
+  <ul class="chk">
+    <li><b>최소 크기</b> 본문 14.5px, 입력 필드 16px(iOS 확대 방지), 캡션 12px 미만 금지.</li>
+    <li><b>한 화면 굵기</b> 800은 화면당 1회(핵심 숫자 또는 헤드라인), 나머지 700/600/400.</li>
+    <li><b>줄바꿈</b> <code>word-break: keep-all</code> — 한국어 어절 단위 줄바꿈.</li>
+    <li><b>ID 표기</b> 게이트·정책·매칭 ID는 모노 서체로, 색이 없어도 식별되게(색맹 대응).</li>
+  </ul>
+</section>
+
+<!-- ============ 06 SPACE ============ -->
+<section class="sec" id="space">
+  <div class="eyebrow">06 · Space · Shape · Motion</div>
+  <h2>간격·형태·모션</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h4 style="margin-bottom:14px">간격 — 4pt 기반</h4>
+      <div id="spaceScale" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:14px">모서리 반경</h4>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center;font-size:11.5px">
+        <div><div style="height:56px;background:var(--accent-soft);border:1.5px solid var(--brand-300);border-radius:6px"></div><b class="mono">6</b><br><span class="muted">배지</span></div>
+        <div><div style="height:56px;background:var(--accent-soft);border:1.5px solid var(--brand-300);border-radius:10px"></div><b class="mono">10</b><br><span class="muted">버튼</span></div>
+        <div><div style="height:56px;background:var(--accent-soft);border:1.5px solid var(--brand-300);border-radius:14px"></div><b class="mono">14</b><br><span class="muted">블록</span></div>
+        <div><div style="height:56px;background:var(--accent-soft);border:1.5px solid var(--brand-300);border-radius:20px"></div><b class="mono">20</b><br><span class="muted">카드</span></div>
+        <div><div style="height:56px;background:var(--accent-soft);border:1.5px solid var(--brand-300);border-radius:999px"></div><b class="mono">pill</b><br><span class="muted">칩</span></div>
+      </div>
+      <h4 style="margin:24px 0 12px">그림자</h4>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:12px;text-align:center">
+        <div><div style="height:50px;background:var(--surface);border-radius:12px;box-shadow:var(--e-1)"></div>e-1 카드</div>
+        <div><div style="height:50px;background:var(--surface);border-radius:12px;box-shadow:var(--e-2)"></div>e-2 선택</div>
+        <div><div style="height:50px;background:var(--surface);border-radius:12px;box-shadow:var(--e-3)"></div>e-3 드로어</div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:12px">레이아웃 그리드</h4>
+      <div class="tbl-wrap" style="border:0"><table class="t" style="min-width:0">
+        <thead><tr><th>구분</th><th>폭</th><th>컬럼</th><th>거터·여백</th></tr></thead>
+        <tbody>
+          <tr><td>모바일 (S1–S5 기준)</td><td>360–599</td><td>4</td><td>16 / 측면 20</td></tr>
+          <tr><td>태블릿</td><td>600–1023</td><td>8</td><td>20 / 32</td></tr>
+          <tr><td>데스크톱 (S0·S6·S7)</td><td>1024+</td><td>12</td><td>24 / 40, 최대 1280</td></tr>
+        </tbody></table></div>
+      <p class="muted" style="font-size:13px;margin-top:10px">청년 화면은 <b>모바일 퍼스트</b>, 운영·전문가·제휴사 화면은 <b>데스크톱 퍼스트</b>로 설계합니다(SD_02 §2-1 역할별 분리).</p>
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:12px">모션</h4>
+      <div class="tbl-wrap" style="border:0"><table class="t" style="min-width:0">
+        <thead><tr><th>토큰</th><th>값</th><th>용도</th></tr></thead>
+        <tbody>
+          <tr><td><code>t-fast</code></td><td>120ms</td><td>버튼 눌림, hover</td></tr>
+          <tr><td><code>t-base</code></td><td>200ms</td><td>탭·체크, 스크림</td></tr>
+          <tr><td><code>t-slow</code></td><td>320ms</td><td>드로어 진입</td></tr>
+          <tr><td><code>ease</code></td><td colspan="2">cubic-bezier(.2,.7,.2,1)</td></tr>
+        </tbody></table></div>
+      <p style="font-size:13px;margin-top:10px;color:var(--gate-fg)"><b>게이트 블록은 애니메이션으로 사라지지 않습니다.</b> 해제 시 즉시 제거하고 포커스를 다음 행동으로 옮깁니다. <code>prefers-reduced-motion</code>이면 모든 전환을 끕니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 VOICE ============ -->
+<section class="sec" id="voice">
+  <div class="eyebrow">07 · Voice & Writing</div>
+  <h2>보이스 & 문구</h2>
+  <p class="lede">토스의 "친구처럼 쉬운 말"과 GOV.UK의 "Plain English"를 결합합니다. 사용자 화면은 <b>해요체</b>, 운영·전문가 화면은 <b>간결한 명사형</b>을 씁니다.</p>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>상황</th><th>❌ 피하기</th><th>✅ 이렇게</th></tr></thead>
+    <tbody>
+      <tr><td>결과 요약</td><td>귀하에게 해당하는 정책 3건이 조회되었습니다.</td><td>받을 수 있는 혜택 <b>3건</b>을 찾았어요.</td></tr>
+      <tr><td>G2 차단</td><td>필수 입력값 오류 (ERR_USR_01)</td><td>가구원 수를 입력해야 저장할 수 있어요.</td></tr>
+      <tr><td>검증 필요</td><td>본 결과는 정확하지 않을 수 있습니다.</td><td>아직 전문가가 확인하지 않은 기준으로 찾았어요. 확인되면 알려드릴게요.</td></tr>
+      <tr><td>G3 폴백</td><td>동의하지 않으면 서비스 이용이 제한됩니다.</td><td>동의하지 않아도 괜찮아요. 프로필만으로 찾아볼게요.</td></tr>
+      <tr><td>조기 마감</td><td>일정이 변경되었습니다.</td><td>마감이 <b>D-12 → D-5</b>로 앞당겨졌어요.</td></tr>
+      <tr><td>요약 실패 (UC6 E1)</td><td>오류가 발생했습니다. 다시 시도하세요.</td><td>이 공고는 쉬운 요약을 만들지 못했어요. 원문을 바로 열어 드릴게요.</td></tr>
+      <tr><td>전문가 화면 (S6)</td><td>보정 규칙을 반영하시겠습니까?</td><td>보정 규칙이 정책 3건 판정에 영향 — 영향 범위 재검토 필요</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sub">게이트 문구 공식 <span class="tag">C2 · 3요소</span></h3>
+  <div class="grid g3">
+    <div class="card"><div class="eyebrow">① 사유</div><p style="margin:6px 0 0">무엇이 왜 막혔는지 한 문장. 근거 규칙 ID는 괄호 끝에.<br><span class="muted" style="font-size:13px">"가구원 수가 비어 있어요 (BR-USR-01)"</span></p></div>
+    <div class="card"><div class="eyebrow">② 해제 주체</div><p style="margin:6px 0 0">누가 풀 수 있는지. 본인 / 타 역할 / 자동.<br><span class="muted" style="font-size:13px">"행정 전문가 검수 판정 (타 역할)"</span></p></div>
+    <div class="card"><div class="eyebrow">③ 다음 행동</div><p style="margin:6px 0 0">동사로 시작하는 버튼. 타 역할이면 «요청».<br><span class="muted" style="font-size:13px">"[해당 항목으로 이동]" · "[검수 요청 보내기]"</span></p></div>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:12px">한 게이트가 두 화면에 걸치면(G1: S0 차단 · S3 표기) 문구를 동일하게 유지합니다 — <code>미검증 룰셋 기반 · 검수 대기</code> (SD_02 §12 규칙 4).</p>
+</section>
+
+<!-- ============ 08 COMPONENTS ============ -->
+<section class="sec" id="comp">
+  <div class="eyebrow">08 · Components</div>
+  <h2>공통 컴포넌트 C1–C7</h2>
+  <p class="lede">SD_02 §3의 컴포넌트를 실제 상태와 함께 보여줍니다. 모든 예시는 조작해 볼 수 있습니다.</p>
+
+  <!-- C1 -->
+  <h3 class="sub">C1 · 진행 레일 & 큐 카운터 <span class="tag">U7</span></h3>
+  <div class="grid g2">
+    <div class="card">
+      <div class="lbl muted" style="font-size:12px;font-weight:700;margin-bottom:14px">정상 진행 — 2단계 현재</div>
+      <ol class="y-rail" aria-label="진행 단계">
+        <li class="done"><div class="bar"></div><div><span class="n">1</span>프로필</div></li>
+        <li class="now" aria-current="step"><div class="bar"></div><div><span class="n">2</span>연동</div></li>
+        <li><div class="bar"></div><div><span class="n">3</span>스크리닝</div></li>
+        <li><div class="bar"></div><div><span class="n">4</span>캘린더</div></li>
+      </ol>
+      <div class="lbl muted" style="font-size:12px;font-weight:700;margin:24px 0 14px">막힘 — G2에서 차단</div>
+      <ol class="y-rail" aria-label="진행 단계">
+        <li class="blocked" aria-current="step"><div class="bar"></div><div><span class="n">1</span>프로필<span class="gid">G2</span></div></li>
+        <li><div class="bar"></div><div><span class="n">2</span>연동</div></li>
+        <li><div class="bar"></div><div><span class="n">3</span>스크리닝</div></li>
+        <li><div class="bar"></div><div><span class="n">4</span>캘린더</div></li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="lbl muted" style="font-size:12px;font-weight:700;margin-bottom:14px">큐 카운터 — S0 · S6 · S7 상단</div>
+      <div class="y-queue">
+        <span class="q alert">미검증 <b>12</b></span>
+        <span class="q err">수집 실패 <b>1</b></span>
+        <span class="q">정기표본 <b>30</b></span>
+      </div>
+      <p class="muted" style="font-size:13px;margin-top:16px">여정형이 아닌 역할은 레일 대신 적체량을 보여줍니다. 0이 아닌 미검증은 warn, 실패는 gate 색. 숫자는 tabular.</p>
+    </div>
+  </div>
+
+  <!-- C2 -->
+  <h3 class="sub">C2 · 게이트 차단 블록 <span class="tag">U1 · U4 · U5</span></h3>
+  <div class="grid g2">
+    <div>
+      <div class="lbl muted" style="font-size:12px;font-weight:700;margin-bottom:8px">변형 A — 해제 주체 = 본인</div>
+      <div class="y-gate y" role="alert" aria-labelledby="g2t">
+        <div class="hd"><span class="ic" aria-hidden="true">!</span><div class="ttl" id="g2t"><span class="gid">G2</span>필수 항목이 비어 있어 저장할 수 없어요</div></div>
+        <dl><dt>사유</dt><dd>가구원 수 미입력 (BR-USR-01)</dd><dt>해제</dt><dd>본인 재입력</dd></dl>
+        <div class="acts"><button class="y-btn primary sm">해당 항목으로 이동</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl muted" style="font-size:12px;font-weight:700;margin-bottom:8px">변형 B — 해제 주체 = 타 역할 (눌러 보세요)</div>
+      <div class="y-gate y" id="g1demo" role="alert" aria-labelledby="g1t">
+        <div class="hd"><span class="ic" aria-hidden="true">!</span><div class="ttl" id="g1t"><span class="gid">G1</span>추출 미검증 — POL-2026-0412</div></div>
+        <div class="state">요청 전송됨 · 행정 전문가 판정 대기</div>
+        <dl><dt>사유</dt><dd>추출 신뢰도 임계 미달 · 자동 룰셋화 보류</dd><dt>해제</dt><dd>행정 전문가 검수 판정 (타 역할)</dd></dl>
+        <div class="acts">
+          <button class="y-btn request sm" id="g1req">검수 요청 보내기</button>
+          <span><button class="y-btn sm" aria-disabled="true" aria-describedby="g1why">DB 자동 반영</button><span class="y-why" id="g1why">추출 신뢰도 임계 미달 · 자동 룰셋화 보류</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tbl-wrap" style="margin-top:16px"><table class="t">
+    <thead><tr><th>상태</th><th>시각 표현</th><th>동작</th></tr></thead>
+    <tbody>
+      <tr><td><b>차단</b></td><td>1.5px 적색 실선, gate-bg, ! 아이콘, 모노 게이트 ID</td><td>등장 시 포커스를 첫 번째 다음 행동 버튼으로 이동</td></tr>
+      <tr><td><b>요청 전송됨</b></td><td>점선 테두리 + 상단 대기 문구, 아이콘 warn 색</td><td>Request 버튼 → "요청 취소"로 전환, 블록 유지</td></tr>
+      <tr><td><b>해제됨</b></td><td>블록 즉시 제거(애니메이션 없음)</td><td>잠긴 버튼 활성화 · 성공 토스트 1회(비차단 통지만)</td></tr>
+    </tbody></table></div>
+
+  <!-- C3 -->
+  <h3 class="sub">C3 · 검증 상태 배지 <span class="tag">U2</span></h3>
+  <div class="card" style="display:flex;gap:28px;flex-wrap:wrap;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:6px"><span class="y-badge ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.2 5 8.5l4.5-5"/></svg>검증됨</span><span class="muted" style="font-size:12px">전문가 판정 완료</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="y-badge warn" data-drawer="review"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5V6.5M6 8.3v.1"/></svg>검증 필요</button><span class="muted" style="font-size:12px">클릭 → 환류 경위</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="y-badge hold" data-drawer="review"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 3v6M7.5 3v6"/></svg>보류</button><span class="muted" style="font-size:12px">S0·S6 전용</span></div>
+    <p class="muted" style="font-size:13px;margin:0;flex:1;min-width:240px">아이콘 + 텍스트 + 색 3중 부호화. 사용자 화면(S3)에는 <b>검증됨/검증 필요</b>만, 운영·전문가 화면에는 <b>보류</b>까지 노출합니다.</p>
+  </div>
+
+  <!-- C4 -->
+  <h3 class="sub">C4 · 비활성 버튼 <span class="tag">U1</span></h3>
+  <div class="card">
+    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+      <div><button class="y-btn primary">활성 상태</button></div>
+      <div style="max-width:300px"><button class="y-btn" aria-disabled="true" aria-describedby="w1">저장</button><span class="y-why" id="w1">가구원 수 미입력 (BR-USR-01)</span></div>
+      <div style="max-width:300px"><button class="y-btn" aria-disabled="true" aria-describedby="w2">보정 반영·재스크리닝</button><span class="y-why" id="w2">보정 규칙이 3개 정책 판정에 영향 (UC8 E1)</span></div>
+    </div>
+    <p class="muted" style="font-size:13px;margin:16px 0 0"><code>disabled</code> 대신 <code>aria-disabled="true"</code>를 써서 포커스·스크린리더 접근을 유지합니다. 자물쇠 아이콘 + 점선 테두리 + 아래에 <b>차단 블록 사유와 같은 문구</b>를 항상 표시합니다(hover 전용 아님 — 모바일에는 hover가 없음).</p>
+  </div>
+
+  <!-- C5 -->
+  <h3 class="sub">C5 · 출처 드로어 <span class="tag">U6</span></h3>
+  <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <button class="y-evi" data-drawer="evidence">근거 보기</button>
+    <button class="y-evi" data-drawer="evidence">룰셋 v3.2</button>
+    <p class="muted" style="font-size:13px;margin:0;flex:1;min-width:240px">§ 칩을 누르면 화면 전환 없이 오른쪽 드로어로 원천 공고·룰셋 버전·추출 근거 문장을 보여줍니다. 모바일에서는 전체 폭. <kbd>Esc</kbd>로 닫고 포커스는 칩으로 복귀.</p>
+  </div>
+
+  <!-- C6 -->
+  <h3 class="sub">C6 · 요청 보내기 액션 <span class="tag">U4</span></h3>
+  <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <button class="y-btn request">검수 요청 보내기</button>
+    <button class="y-btn outline" style="border-style:dashed;color:var(--warn-fg)">요청 전송됨 · 대기 중</button>
+    <p class="muted" style="font-size:13px;margin:0;flex:1;min-width:240px">게이트 내부에서만 쓰는 전용 스타일(흰 바탕 + 적색 외곽선). 주 버튼(파랑)과 혼동되지 않게 하여 "내가 해제하는 것이 아니다"를 드러냅니다.</p>
+  </div>
+
+  <!-- C7 -->
+  <h3 class="sub">C7 · 마스킹 표기 <span class="tag">U6</span></h3>
+  <div class="card">
+    <div class="tbl-wrap" style="border:0"><table class="t" style="min-width:0">
+      <thead><tr><th>데이터</th><th>표기</th><th>규칙</th></tr></thead>
+      <tbody>
+        <tr><td>이메일</td><td><span class="y-mask">***@***.kr</span></td><td>도메인 최상위만 노출</td></tr>
+        <tr><td>소득 분위</td><td><span class="y-range">3–4분위 <i>범위</i></span></td><td>정확값 대신 구간 (S2·S6)</td></tr>
+        <tr><td>건강보험료</td><td><span class="y-mask">월 ●●,●●●원</span></td><td>자리수만 노출, 탭해도 해제 불가</td></tr>
+        <tr><td>사용자 조건 (S6)</td><td><span class="y-mask">27세/구직/천안</span></td><td>매칭 판정에 필요한 범주값만</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<!-- ============ 09 BASE ============ -->
+<section class="sec" id="base">
+  <div class="eyebrow">09 · Foundations in use</div>
+  <h2>기본 요소</h2>
+
+  <h3 class="sub">버튼 계층</h3>
+  <div class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <button class="y-btn primary">정책 선택 · 캘린더 등록</button>
+    <button class="y-btn secondary">쉬운 해설 보기</button>
+    <button class="y-btn outline">유사 조건 더 보기</button>
+    <button class="y-btn ghost">나중에</button>
+    <button class="y-btn primary sm">Small 36</button>
+    <button class="y-btn primary lg">Large 56</button>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:10px">화면당 primary는 하나. 모바일 하단 CTA는 <code>lg block</code>. <b>"직접 판매·강제 반영" 같은 버튼은 컴포넌트로 존재하지 않습니다</b>(BR-BIZ-02, SD_02 §1-1).</p>
+
+  <h3 class="sub">입력 필드 <span class="tag">placeholder 금지</span></h3>
+  <div class="grid g3">
+    <div class="y-field"><label for="i1">연령<span class="req">*</span></label><input class="y-input" id="i1" value="만 27세"><span class="y-help">주민등록 기준 만 나이</span></div>
+    <div class="y-field"><label for="i2">거주지<span class="req">*</span></label><select class="y-select" id="i2"><option>충청남도 천안시</option><option>대전광역시</option><option>세종특별자치시</option></select></div>
+    <div class="y-field"><label for="i3">가구원 수<span class="req">*</span></label><input class="y-input" id="i3" aria-invalid="true" aria-describedby="i3e" inputmode="numeric"><span class="y-err" id="i3e">G2 · 가구원 수를 입력해 주세요</span></div>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:10px">결측은 <b>빈칸 + 적색 상태</b>로만 표현하고 회색 예시 문구를 넣지 않습니다 — "아직 안 채움"과 "채우면 안 됨"을 구분하기 위함(SD_02 §13). 예시가 필요하면 아래 도움말로.</p>
+
+  <h3 class="sub">선택 컨트롤</h3>
+  <div class="grid g2">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label class="y-check"><input type="checkbox" checked><div><div class="t">소득 분위<span class="sens">민감</span></div><div class="d">소득 기준 정책을 정확히 판별해요</div></div></label>
+      <label class="y-check"><input type="checkbox"><div><div class="t">건강보험료 납부 내역<span class="sens">민감</span></div><div class="d">중위소득 산정에 쓰여요</div></div></label>
+    </div>
+    <div>
+      <div class="lbl muted" style="font-size:12px;font-weight:700;margin-bottom:8px">세그먼트 (S6 판정)</div>
+      <div class="y-seg" role="radiogroup" aria-label="판정">
+        <label><input type="radio" name="jd"><span>적합</span></label>
+        <label><input type="radio" name="jd" checked><span>오매칭</span></label>
+        <label><input type="radio" name="jd"><span>보류</span></label>
+      </div>
+      <div class="lbl muted" style="font-size:12px;font-weight:700;margin:20px 0 8px">탭 (S4 해설)</div>
+      <div class="y-tabs" role="tablist" data-tabs="t1">
+        <button role="tab" aria-selected="true">핵심 요약</button><button role="tab" aria-selected="false">준비 체크리스트</button><button role="tab" aria-selected="false">원문</button>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">정책 카드</h3>
+  <div class="grid g3">
+    <div class="y-pcard"><div class="top"><div><h4>청년도약계좌</h4><div class="org">금융위원회 · 전국</div></div><span class="y-dday">D-12</span></div><div class="amt">최대 70<small>만원/월 납입</small></div><div class="row"><span class="y-badge ok">검증됨</span><button class="y-evi" data-drawer="evidence">근거</button></div></div>
+    <div class="y-pcard unverified"><div class="top"><div><h4>천안 청년월세 지원</h4><div class="org">천안시 · 충남</div></div><span class="y-dday urgent changed"><span class="was">D-12</span>D-5</span></div><div class="amt">월 20<small>만원 × 12개월</small></div><div class="row"><button class="y-badge warn" data-drawer="review">검증 필요</button><button class="y-evi" data-drawer="evidence">근거</button></div><div class="why">미검증 룰셋 기반 · 검수 대기. 확인되면 알려드릴게요.</div></div>
+    <div class="y-pcard"><div class="top"><div><h4>청년주택드림청약</h4><div class="org">국토교통부 · 전국</div></div><span class="y-dday">D-30</span></div><div class="amt">금리 최저 2.2<small>%</small></div><div class="row"><span class="y-badge ok">검증됨</span><button class="y-evi" data-drawer="evidence">근거</button></div></div>
+  </div>
+
+  <h3 class="sub">피드백 계층 <span class="tag">무엇을 언제</span></h3>
+  <div class="grid g2">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="y-notice"><b>마감이 앞당겨졌어요</b>천안 청년월세 마감이 D-12 → D-5로 바뀌었어요.</div>
+      <div class="y-fallback"><div class="ttl">외부 캘린더 대신 인앱 캘린더에 등록했어요</div><p>Google 캘린더 등록에 실패해 대체했어요. (UC7 E1)</p><div class="acts"><button class="y-btn outline sm">외부 캘린더 재연동</button></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+      <div class="y-toast">캘린더에 등록했어요</div>
+      <div class="y-banner"><b>서비스 점검 중</b> 입력한 내용은 그대로 보관돼요. 잠시 후 이어서 진행할 수 있어요.</div>
+      <div class="tbl-wrap" style="width:100%"><table class="t" style="min-width:0;font-size:13px">
+        <tbody>
+          <tr><td><b>차단 블록</b></td><td>진행 불가 · 사라지지 않음</td></tr>
+          <tr><td><b>폴백 블록</b></td><td>대체 경로로 진행됨</td></tr>
+          <tr><td><b>변동 알림</b></td><td>정보 변경 · 확인 시 접힘</td></tr>
+          <tr><td><b>토스트</b></td><td>비차단 성공 통지 <u>전용</u>, 4초</td></tr>
+          <tr><td><b>전역 배너</b></td><td>서비스 장애 · 상단 고정</td></tr>
+        </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 SCREENS ============ -->
+<section class="sec" id="screens">
+  <div class="eyebrow">10 · Screen Patterns</div>
+  <h2>화면 패턴</h2>
+  <p class="lede">SD_02 와이어프레임을 스타일가이드로 입힌 기준 화면입니다. S1은 가구원 수를 입력하면 G2가 해제되고, S2는 체크 상태에 따라 버튼이 바뀝니다.</p>
+
+  <div class="devices">
+    <!-- S1 -->
+    <div>
+      <div class="phone y">
+        <div class="bar"><span>9:41</span><span>●●● 5G</span></div>
+        <div class="appbar"><span aria-hidden="true">‹</span><h5>프로필 등록</h5><span class="y-mask" style="font-size:10px">***@***.kr</span></div>
+        <div style="padding:12px 18px 0;background:var(--surface)">
+          <ol class="y-rail" id="s1rail" style="padding-bottom:12px">
+            <li class="blocked" id="s1step"><div class="bar"></div><div><span class="n">1</span>프로필<span class="gid" id="s1gid">G2</span></div></li>
+            <li><div class="bar"></div><div><span class="n">2</span>연동</div></li><li><div class="bar"></div><div><span class="n">3</span>찾기</div></li><li><div class="bar"></div><div><span class="n">4</span>일정</div></li>
+          </ol>
+        </div>
+        <div class="screen">
+          <h6>혜택을 찾으려면<br>4가지만 알려주세요</h6>
+          <div class="y-field"><label>연령<span class="req">*</span></label><input class="y-input" value="만 27세"></div>
+          <div class="y-field"><label>거주지<span class="req">*</span></label><select class="y-select"><option>충청남도 천안시</option></select></div>
+          <div class="y-field"><label for="s1hh">가구원 수<span class="req">*</span></label><input class="y-input" id="s1hh" inputmode="numeric" aria-invalid="true" aria-describedby="s1why"></div>
+          <div class="y-field"><label>고용형태<span class="req">*</span></label><select class="y-select"><option>구직</option></select></div>
+          <div class="y-gate" id="s1gate" role="alert">
+            <div class="hd"><span class="ic" aria-hidden="true">!</span><div class="ttl"><span class="gid">G2</span>가구원 수를 입력해야 저장할 수 있어요</div></div>
+            <dl><dt>사유</dt><dd>매칭 필수 항목 (BR-USR-01)</dd><dt>해제</dt><dd>본인 재입력</dd></dl>
+            <div class="acts"><button class="y-btn primary sm" id="s1go">해당 항목으로 이동</button></div>
+          </div>
+        </div>
+        <div class="cta">
+          <button class="y-btn primary lg block" id="s1save" aria-disabled="true" aria-describedby="s1why">저장하고 다음</button>
+          <span class="y-why" id="s1why" style="text-align:center">가구원 수 미입력 (BR-USR-01)</span>
+        </div>
+      </div>
+      <div class="cap-scr"><b>S1</b>프로필 등록 · G2 벽</div>
+    </div>
+
+    <!-- S2 -->
+    <div>
+      <div class="phone y">
+        <div class="bar"><span>9:41</span><span>●●● 5G</span></div>
+        <div class="appbar"><span aria-hidden="true">‹</span><h5>마이데이터 연동</h5></div>
+        <div style="padding:12px 18px 12px;background:var(--surface)">
+          <ol class="y-rail"><li class="done"><div class="bar"></div><div><span class="n">1</span>프로필</div></li><li class="now"><div class="bar"></div><div><span class="n">2</span>연동</div></li><li><div class="bar"></div><div><span class="n">3</span>찾기</div></li><li><div class="bar"></div><div><span class="n">4</span>일정</div></li></ol>
+        </div>
+        <div class="screen">
+          <h6>더 정확하게 찾으려면<br>필요한 것만 골라 주세요</h6>
+          <div style="display:flex;flex-direction:column;gap:8px" id="s2list">
+            <label class="y-check"><input type="checkbox"><div><div class="t">소득 분위<span class="sens">민감</span></div><div class="d">소득 기준 정책 판별</div></div></label>
+            <label class="y-check"><input type="checkbox"><div><div class="t">건강보험료 납부 내역<span class="sens">민감</span></div><div class="d">중위소득 산정</div></div></label>
+            <label class="y-check"><input type="checkbox"><div><div class="t">주거 형태</div><div class="d">임대차 계약 여부</div></div></label>
+          </div>
+          <div class="y-split" id="s2gate">
+            <div class="wall">
+              <div class="y-gate" style="border:0;padding:0;background:none">
+                <div class="hd"><span class="ic" aria-hidden="true">!</span><div class="ttl"><span class="gid">G3</span>동의 전에는 민감정보를 가져오지 않아요</div></div>
+                <dl style="margin-bottom:0"><dt>사유</dt><dd>전송요구 동의 필수 (BR-MYD-01)</dd><dt>해제</dt><dd>본인 동의 · 또는 건너뛰기</dd></dl>
+              </div>
+            </div>
+            <div class="by">
+              <div class="y-fallback" style="border:0;padding:0;background:none"><div class="ttl">동의하지 않아도 괜찮아요</div><p style="margin-bottom:8px">프로필만으로 찾아볼게요. 나중에 연동할 수 있어요.</p><div class="acts"><button class="y-btn outline sm">프로필만으로 계속</button></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="cta">
+          <button class="y-btn primary lg block" id="s2send" aria-disabled="true" aria-describedby="s2why">선택한 항목 연동하기</button>
+          <span class="y-why" id="s2why" style="text-align:center">전송요구 동의 필수 (BR-MYD-01)</span>
+        </div>
+      </div>
+      <div class="cap-scr"><b>S2</b>동의 · G3 벽 + 폴백 병치</div>
+    </div>
+
+    <!-- S3 -->
+    <div>
+      <div class="phone y">
+        <div class="bar"><span>9:41</span><span>●●● 5G</span></div>
+        <div class="appbar"><h5>내 혜택</h5><button class="y-evi" data-drawer="evidence" style="height:24px">근거</button></div>
+        <div style="padding:12px 18px 12px;background:var(--surface)">
+          <ol class="y-rail"><li class="done"><div class="bar"></div><div><span class="n">1</span>프로필</div></li><li class="done"><div class="bar"></div><div><span class="n">2</span>연동</div></li><li class="now"><div class="bar"></div><div><span class="n">3</span>찾기</div></li><li><div class="bar"></div><div><span class="n">4</span>일정</div></li></ol>
+        </div>
+        <div class="screen">
+          <div><div class="muted" style="font-size:13px">적합 우선 정렬</div><h6>받을 수 있는 혜택<br><span style="color:var(--accent);font-size:30px">3건</span>을 찾았어요</h6></div>
+          <div class="y-pcard unverified"><div class="top"><div><h4>천안 청년월세 지원</h4><div class="org">천안시</div></div><span class="y-dday urgent changed"><span class="was">D-12</span>D-5</span></div><div class="row"><button class="y-badge warn" data-drawer="review">검증 필요</button></div><div class="why">미검증 룰셋 기반 · 검수 대기</div><div class="row"><button class="y-btn secondary sm">쉬운 해설 보기</button><button class="y-evi" data-drawer="evidence">근거</button></div></div>
+          <div class="y-pcard"><div class="top"><div><h4>청년도약계좌</h4><div class="org">금융위원회</div></div><span class="y-dday">D-12</span></div><div class="row"><span class="y-badge ok">검증됨</span></div></div>
+          <div class="y-pcard"><div class="top"><div><h4>청년주택드림청약</h4><div class="org">국토교통부</div></div><span class="y-dday">D-30</span></div><div class="row"><span class="y-badge ok">검증됨</span></div></div>
+        </div>
+        <div class="cta"><button class="y-btn primary lg block">정책 선택 · 캘린더 등록</button></div>
+      </div>
+      <div class="cap-scr"><b>S3</b>스크리닝 결과 · 배지(벽 아님)</div>
+    </div>
+
+    <!-- S4 -->
+    <div>
+      <div class="phone y">
+        <div class="bar"><span>9:41</span><span>●●● 5G</span></div>
+        <div class="appbar"><span aria-hidden="true">✕</span><h5>쉬운 해설</h5></div>
+        <div class="screen">
+          <div><div class="muted" style="font-size:13px">천안시 · 청년월세</div><h6>월세 일부를 최대 12개월 지원해요</h6></div>
+          <div class="y-tabs" role="tablist" data-tabs="s4">
+            <button role="tab" aria-selected="true">핵심 요약</button><button role="tab" aria-selected="false">체크리스트</button><button role="tab" aria-selected="false">원문</button>
+          </div>
+          <div class="y-tabpanel" data-panel="s4">
+            <ul class="chk" style="gap:6px">
+              <li style="padding:10px 12px;font-size:13.5px"><b>누가</b>만 19~34세 무주택 청년</li>
+              <li style="padding:10px 12px;font-size:13.5px"><b>얼마</b>월 최대 20만원 × 12개월</li>
+              <li style="padding:10px 12px;font-size:13.5px"><b>조건</b>중위소득 이하</li>
+              <li style="padding:10px 12px;font-size:13.5px"><b>어디서</b>천안시 누리집</li>
+            </ul>
+          </div>
+          <div class="y-tabpanel" data-panel="s4" hidden>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <label class="y-check"><input type="checkbox"><div class="t">주민등록등본</div></label>
+              <label class="y-check"><input type="checkbox"><div class="t">임대차 계약서 사본</div></label>
+              <label class="y-check"><input type="checkbox"><div class="t">소득 증빙 서류</div></label>
+            </div>
+          </div>
+          <div class="y-tabpanel" data-panel="s4" hidden>
+            <blockquote style="margin:0;padding:14px;background:var(--surface-2);border-radius:10px;font-family:var(--font-editorial);line-height:1.8;font-size:14px;border-left:3px solid var(--accent)">「신청일 현재 천안시에 주민등록을 둔 만 19세 이상 34세 이하 무주택 청년으로서 …」</blockquote>
+          </div>
+          <div class="y-fallback"><div class="ttl">이 공고는 쉬운 요약을 만들지 못했어요</div><p>AI 요약 신뢰도가 낮을 때 이렇게 보여요. (UC6 E1)</p><div class="acts"><button class="y-btn outline sm">원문 공고문 열기</button></div></div>
+        </div>
+      </div>
+      <div class="cap-scr"><b>S4</b>쉬운 해설 · 원문은 명조 · E1 폴백</div>
+    </div>
+  </div>
+
+  <!-- S6 desktop -->
+  <h3 class="sub">S6 · 검수 워크벤치 (데스크톱) <span class="tag">행정 전문가 · G4</span></h3>
+  <div class="desk y">
+    <div class="chrome"><i></i><i></i><i></i></div>
+    <div class="top">
+      <div style="display:flex;align-items:center;gap:10px"><div class="mark" aria-hidden="true" style="width:26px;height:26px;font-size:11px">청</div><b>검수 워크벤치</b><span class="muted" style="font-size:13px">행정 전문가</span></div>
+      <div class="y-queue"><span class="q alert">미검증 <b>12</b></span><span class="q">정기표본 <b>30</b></span></div>
+    </div>
+    <div class="wb">
+      <div>
+        <div class="tbl-wrap"><table class="t" style="min-width:520px">
+          <thead><tr><th>매칭 ID</th><th>사용자 조건</th><th>판정 대상</th><th>상태</th></tr></thead>
+          <tbody>
+            <tr style="background:var(--accent-soft)"><td class="mono">M-8841</td><td><span class="y-mask">27세/구직/천안</span></td><td>천안 청년월세 <button class="y-evi" data-drawer="evidence" style="height:22px;margin-left:4px">근거</button></td><td><span class="y-badge warn">미검증</span></td></tr>
+            <tr><td class="mono">M-8850</td><td><span class="y-mask">24세/학생/대전</span></td><td>대전 청년내일</td><td><span class="y-badge hold">검토중</span></td></tr>
+            <tr><td class="mono">M-8857</td><td><span class="y-mask">31세/재직/세종</span></td><td>청년도약계좌</td><td><span class="y-badge ok">검증됨</span></td></tr>
+          </tbody></table></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="y-field"><label>판정</label>
+          <div class="y-seg"><label><input type="radio" name="jd2"><span>적합</span></label><label><input type="radio" name="jd2" checked><span>오매칭</span></label><label><input type="radio" name="jd2"><span>보류</span></label></div></div>
+        <div class="y-field"><label for="rs">오매칭 사유</label><input class="y-input" id="rs" value="소득 룰 상한 오추출" style="height:44px;font-size:14px"></div>
+        <div class="y-gate" role="alert">
+          <div class="hd"><span class="ic" aria-hidden="true">!</span><div class="ttl"><span class="gid">G4</span>보정 규칙이 다른 정책 3건에 영향</div></div>
+          <dl><dt>사유</dt><dd>타 정책 판정 연쇄 변경 위험 (UC8 E1)</dd><dt>해제</dt><dd>재검토 수행 (본인)</dd></dl>
+          <div class="acts"><button class="y-btn primary sm">영향 범위 재검토</button><span><button class="y-btn sm" aria-disabled="true">보정 반영·재스크리닝</button><span class="y-why">보정 규칙이 3개 정책 판정에 영향 (UC8 E1)</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:10px">G4는 해제 주체가 전문가 본인이므로 Request가 아닌 <b>primary [영향 범위 재검토]</b>를 씁니다. "강제 반영" 버튼은 없습니다(SD_02 §12 규칙 3).</p>
+</section>
+
+<!-- ============ 11 GATE MAP ============ -->
+<section class="sec" id="gatemap">
+  <div class="eyebrow">11 · Gate → UI</div>
+  <h2>게이트별 UI 표현 매핑</h2>
+  <p class="lede">SD_02 §12 표를 스타일 토큰으로 구체화했습니다. 모든 게이트는 최소 한 개의 버튼을 잠급니다.</p>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>게이트</th><th>화면</th><th>블록 유형</th><th>잠기는 버튼 (C4)</th><th>해제 액션 스타일</th></tr></thead>
+    <tbody>
+      <tr><td><span class="y-badge gate">G0</span></td><td>S0</td><td>차단 · 자동 재개형</td><td>DB 자동 반영</td><td><code>outline</code> 다음 주기로 연기(자동) · 장애 로그</td></tr>
+      <tr><td><span class="y-badge gate">G1</span></td><td>S0 → S3</td><td>S0 차단 / S3 <span class="y-badge warn">검증 필요</span></td><td>DB 자동 반영</td><td><code>request</code> 검수 요청 보내기</td></tr>
+      <tr><td><span class="y-badge gate">G2</span></td><td>S1</td><td>차단 (실선)</td><td>저장 · 다음</td><td><code>primary sm</code> 해당 항목으로 이동</td></tr>
+      <tr><td><span class="y-badge gate">G3</span></td><td>S2</td><td>벽 + 폴백 병치 (<code>.y-split</code>)</td><td>전송요구 보내기</td><td><code>primary</code> 동의하고 연동 / <code>outline</code> 프로필만으로 계속</td></tr>
+      <tr><td><span class="y-badge gate">G4</span></td><td>S6</td><td>차단 (실선)</td><td>보정 반영·재스크리닝</td><td><code>primary sm</code> 영향 범위 재검토 (본인)</td></tr>
+      <tr><td><span class="y-badge gate">G5</span></td><td>S7</td><td>차단 · 임계 해제형</td><td>세그먼트 집계</td><td><code>outline</code> 해당 세그먼트 제외</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ============ 12 A11Y ============ -->
+<section class="sec" id="a11y">
+  <div class="eyebrow">12 · Accessibility</div>
+  <h2>접근성 체크리스트</h2>
+  <p class="lede">KRDS·GOV.UK 수준을 기준선으로 합니다. 출시 전 화면마다 아래 항목을 통과해야 합니다.</p>
+  <ul class="chk">
+    <li><b>색 + 형태 + 텍스트</b>차단은 적색 + 실선 + "!" + 게이트 ID, 폴백은 회색 + 점선 + "↪". 색만으로 상태를 구분하지 않습니다.</li>
+    <li><b>aria-disabled</b>잠긴 버튼은 포커스 가능하고 <code>aria-describedby</code>로 사유 문구를 읽어 줍니다.</li>
+    <li><b>포커스 이동</b>차단 블록이 나타나면 첫 번째 다음 행동 버튼으로 포커스를 옮기고, 블록은 <code>role="alert"</code>.</li>
+    <li><b>포커스 링</b>3px <code>--focus</code> + 2px 오프셋, 모든 배경에서 3:1 이상.</li>
+    <li><b>터치 영역</b>최소 44×44px. 배지 버튼처럼 작은 요소는 hit 영역을 패딩으로 확장.</li>
+    <li><b>명암비</b>본문 4.5:1, 큰 글자·아이콘·테두리 3:1 이상(§04 표 참조).</li>
+    <li><b>드로어</b>열리면 포커스 트랩, <kbd>Esc</kbd>로 닫힘, 닫히면 연 요소로 포커스 복귀.</li>
+    <li><b>모션</b><code>prefers-reduced-motion</code> 존중. 게이트 블록은 원래 움직이지 않음.</li>
+    <li><b>장애 시 보존</b>전역 장애 배너가 떠도 입력값·진행 레일 상태는 유지(SD_02 §13 전역 실패 규칙).</li>
+  </ul>
+</section>
+
+<!-- ============ 13 DO DONT ============ -->
+<section class="sec" id="dodont">
+  <div class="eyebrow">13 · Do & Don't</div>
+  <h2>Do & Don't</h2>
+  <div class="grid g2">
+    <div class="dd do"><div class="stage"><div class="y-gate" style="width:100%;max-width:340px"><div class="hd"><span class="ic">!</span><div class="ttl"><span class="gid">G2</span>가구원 수를 입력해야 저장할 수 있어요</div></div><div class="acts" style="margin-top:10px"><button class="y-btn primary sm">해당 항목으로 이동</button></div></div></div><div class="cap"><b>Do</b>게이트는 화면 안에 고정된 블록으로, 다음 행동과 함께.</div></div>
+    <div class="dd dont"><div class="stage"><div class="y-toast" style="background:#B42318">⚠ 필수 항목을 확인하세요</div></div><div class="cap"><b>Don't</b>3초 뒤 사라지는 토스트로 게이트를 알리지 않기 (U1).</div></div>
+    <div class="dd do"><div class="stage" style="flex-direction:column;gap:6px"><button class="y-btn" aria-disabled="true">저장</button><span class="y-why">가구원 수 미입력 (BR-USR-01)</span></div><div class="cap"><b>Do</b>잠긴 버튼 아래에 블록과 같은 사유를 항상 표시.</div></div>
+    <div class="dd dont"><div class="stage"><button class="y-btn primary" style="opacity:.4">저장</button></div><div class="cap"><b>Don't</b>투명도만 낮춰 이유 없이 비활성화하지 않기.</div></div>
+    <div class="dd do"><div class="stage"><div class="y-pcard unverified" style="max-width:300px;width:100%"><h4>천안 청년월세</h4><div class="row"><span class="y-badge warn">검증 필요</span></div></div></div><div class="cap"><b>Do</b>미검증 결과도 숨기지 않고 배지를 붙여 보여주기 (S3).</div></div>
+    <div class="dd dont"><div class="stage"><div class="y-gate" style="max-width:300px"><div class="hd"><span class="ic">!</span><div class="ttl">이 정책은 볼 수 없어요</div></div></div></div><div class="cap"><b>Don't</b>S3에 차단 블록 쓰지 않기 — P2에는 자체 게이트가 없음.</div></div>
+    <div class="dd do"><div class="stage"><button class="y-btn request">검수 요청 보내기</button></div><div class="cap"><b>Do</b>남의 권한이면 Request 스타일로 "요청".</div></div>
+    <div class="dd dont"><div class="stage"><button class="y-btn danger">강제 반영</button></div><div class="cap"><b>Don't</b>해제 주체를 우회하는 버튼은 어떤 화면에도 두지 않기 (G4).</div></div>
+  </div>
+</section>
+
+<!-- ============ 14 TOKENS ============ -->
+<section class="sec" id="tokens">
+  <div class="eyebrow">14 · Design Tokens</div>
+  <h2>디자인 토큰</h2>
+  <p class="lede">개발 시 그대로 복사해 쓰는 CSS 변수입니다. 의미색은 컴포넌트 토큰(<code>--gate-*</code>, <code>--ok-*</code> …)으로만 참조하고 원시 HEX를 직접 쓰지 않습니다.</p>
+  <button class="copy" id="copyTokens">CSS 복사</button>
+<pre class="code" id="tokenCode"><span class="c">/* YPM Design Tokens v1.0 — SD_05 */</span>
+<span class="k">:root</span> {
+  <span class="c">/* brand */</span>
+  --brand-50:<span class="v">#EEF3FF</span>; --brand-100:<span class="v">#DCE6FF</span>; --brand-300:<span class="v">#8AA9FF</span>;
+  --brand-500:<span class="v">#3A63EE</span>; --brand-600:<span class="v">#2A4FD6</span>; --brand-700:<span class="v">#2140AE</span>; --brand-900:<span class="v">#1B2F6B</span>;
+  <span class="c">/* neutral (hanji) */</span>
+  --n-0:<span class="v">#FFFFFF</span>; --n-25:<span class="v">#FBFAF7</span>; --n-50:<span class="v">#F3F1EB</span>; --n-100:<span class="v">#E8E5DC</span>; --n-200:<span class="v">#D6D2C6</span>;
+  --n-400:<span class="v">#8F8A7D</span>; --n-500:<span class="v">#6B675C</span>; --n-600:<span class="v">#514E45</span>; --n-900:<span class="v">#191813</span>;
+  <span class="c">/* semantic — state only */</span>
+  --gate-bg:<span class="v">#FEF3F2</span>; --gate-border:<span class="v">#D92D20</span>; --gate-fg:<span class="v">#912018</span>;
+  --fallback-bg:<span class="v">#F3F1EB</span>; --fallback-border:<span class="v">#8F8A7D</span>; <span class="c">/* dashed */</span>
+  --ok-bg:<span class="v">#ECFDF3</span>; --ok-fg:<span class="v">#067647</span>;
+  --warn-bg:<span class="v">#FFFAEB</span>; --warn-fg:<span class="v">#B54708</span>;
+  --hold-bg:<span class="v">#F1F0F6</span>; --hold-fg:<span class="v">#4E4B66</span>;
+  --info-bg:<span class="v">#EEF3FF</span>; --info-fg:<span class="v">#1D3688</span>;
+  <span class="c">/* type */</span>
+  --font-ui:<span class="v">"Pretendard Variable", Pretendard, sans-serif</span>;
+  --font-quote:<span class="v">"Gowun Batang", serif</span>;   <span class="c">/* 원문 인용 전용 */</span>
+  --font-mono:<span class="v">"JetBrains Mono", monospace</span>; <span class="c">/* ID 전용 */</span>
+  --fs-display:<span class="v">32px</span>; --fs-title1:<span class="v">24px</span>; --fs-title2:<span class="v">20px</span>; --fs-title3:<span class="v">17px</span>;
+  --fs-body1:<span class="v">16px</span>; --fs-body2:<span class="v">14.5px</span>; --fs-caption:<span class="v">12.5px</span>;
+  <span class="c">/* space (4pt) */</span>
+  --s-1:<span class="v">4px</span>; --s-2:<span class="v">8px</span>; --s-3:<span class="v">12px</span>; --s-4:<span class="v">16px</span>; --s-6:<span class="v">24px</span>; --s-8:<span class="v">32px</span>; --s-12:<span class="v">48px</span>;
+  <span class="c">/* radius */</span>
+  --r-badge:<span class="v">6px</span>; --r-button:<span class="v">10px</span>; --r-block:<span class="v">14px</span>; --r-card:<span class="v">20px</span>;
+  <span class="c">/* gate block */</span>
+  --gate-border-width:<span class="v">1.5px</span>; --gate-border-style:<span class="v">solid</span>; --fallback-border-style:<span class="v">dashed</span>;
+  <span class="c">/* motion */</span>
+  --t-fast:<span class="v">120ms</span>; --t-base:<span class="v">200ms</span>; --t-slow:<span class="v">320ms</span>; --ease:<span class="v">cubic-bezier(.2,.7,.2,1)</span>;
+  --focus-ring:<span class="v">0 0 0 3px #2A4FD6</span>;
+}</pre>
+
+  <h3 class="sub">미확정 값 — L2에서 확정 <span class="tag">SD_02 §14</span></h3>
+  <div class="tbl-wrap"><table class="t">
+    <thead><tr><th>항목</th><th>스타일 영향</th><th>현재 가정</th></tr></thead>
+    <tbody>
+      <tr><td>알림 단계 간격 (UC7)</td><td>D-Day 색 단계 경계</td><td>D-7 warn / D-3 urgent</td></tr>
+      <tr><td>추출 신뢰도 임계값 (UC2)</td><td>S0 신뢰도 수치 강조 기준</td><td>미표시 — 상태 배지만</td></tr>
+      <tr><td>비식별 임계값 (UC9)</td><td>S7 표본수 경고 색</td><td>G5 블록에서만 표기</td></tr>
+      <tr><td>동의 유효기간 (UC4)</td><td>S2 동의 기록 만료 칩</td><td>info 색 칩 예약</td></tr>
+    </tbody></table></div>
+  <p class="muted" style="font-size:12.5px;margin-top:24px">레퍼런스 서비스(토스·KRDS·GOV.UK)는 설계 방향을 설명하기 위한 비교 대상이며, 이 가이드의 색·로고·명칭은 YPM 고유 자산으로 새로 정의했습니다.</p>
+</section>
+</main>
+</div>
+
+<!-- Drawer C5 -->
+<div class="y-scrim" id="scrim"></div>
+<aside class="y-drawer y" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drTitle" aria-hidden="true">
+  <header><div><div class="eyebrow" id="drEyebrow">C5 · 출처</div><h3 id="drTitle" style="font-size:18px;margin-top:4px">천안 청년월세 지원</h3></div><button class="y-btn ghost sm" id="drClose" aria-label="닫기">✕</button></header>
+  <div class="body" id="drBody"></div>
+</aside>
+<div class="copied"><div class="y-toast" id="copiedMsg">복사했어요</div></div>
+
+<script>
+(function(){
+  const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+  const root=document.documentElement;
+
+  /* theme */
+  function setTheme(t){
+    if(t==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',t);
+    $$('.theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+    try{localStorage.setItem('ypm-theme',t)}catch(e){}
+  }
+  $$('.theme button').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.t)));
+  try{const s=localStorage.getItem('ypm-theme'); if(s) setTheme(s)}catch(e){}
+
+  /* toast */
+  const cp=$('.copied');
+  function flash(msg){$('#copiedMsg').textContent=msg;cp.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>cp.classList.remove('show'),1800)}
+  function copy(txt,msg){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>flash(msg),()=>flash(txt))}
+
+  /* ramps */
+  const ramps={brand:[['50','#EEF3FF'],['100','#DCE6FF'],['200','#B9CCFF'],['300','#8AA9FF'],['400','#5C84FA'],['500','#3A63EE'],['600','#2A4FD6'],['700','#2140AE'],['800','#1D3688'],['900','#1B2F6B']],
+    n:[['0','#FFFFFF'],['50','#F3F1EB'],['100','#E8E5DC'],['200','#D6D2C6'],['300','#B8B3A5'],['400','#8F8A7D'],['500','#6B675C'],['600','#514E45'],['700','#3B3932'],['900','#191813']]};
+  $$('[data-ramp]').forEach(el=>{
+    const k=el.dataset.ramp;
+    ramps[k].forEach(([n,h],i)=>{
+      const b=document.createElement('button');
+      const dark=i>=5; b.style.background=h; b.style.color=dark?'#fff':'#191813';
+      b.innerHTML=`<b>${k}-${n}</b><small>${h}</small>`;
+      b.setAttribute('aria-label',`${k}-${n} ${h} 복사`);
+      b.addEventListener('click',()=>copy(h,h+' 복사했어요'));
+      el.appendChild(b);
+    });
+  });
+
+  /* space scale */
+  [4,8,12,16,20,24,32,40,48,64].forEach((v,i)=>{
+    const r=document.createElement('div');
+    r.style.cssText='display:grid;grid-template-columns:54px 1fr;align-items:center;gap:12px;font-size:12px';
+    r.innerHTML=`<span class="mono muted">s-${[1,2,3,4,5,6,8,10,12,16][i]} · ${v}</span><span style="height:12px;width:${v*3}px;max-width:100%;background:var(--brand-300);border-radius:3px"></span>`;
+    $('#spaceScale').appendChild(r);
+  });
+
+  /* tabs */
+  $$('[data-tabs]').forEach(list=>{
+    const key=list.dataset.tabs, tabs=$$('[role=tab]',list), panels=$$(`[data-panel="${key}"]`);
+    tabs.forEach((t,i)=>t.addEventListener('click',()=>{
+      tabs.forEach((x,j)=>x.setAttribute('aria-selected',i===j));
+      panels.forEach((p,j)=>p.hidden=i!==j);
+    }));
+  });
+
+  /* aria-disabled guard */
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[aria-disabled="true"]');
+    if(b){e.preventDefault();e.stopPropagation();const w=b.getAttribute('aria-describedby');if(w){const el=document.getElementById(w);el&&el.animate([{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:180})}}
+  },true);
+
+  /* G1 request demo */
+  const g1=$('#g1demo'), g1b=$('#g1req');
+  g1b.addEventListener('click',()=>{
+    const sent=g1.classList.toggle('sent');
+    g1b.textContent=sent?'요청 취소':'검수 요청 보내기';
+  });
+
+  /* S1 G2 demo */
+  const hh=$('#s1hh'), gate=$('#s1gate'), save=$('#s1save'), why=$('#s1why'), step=$('#s1step'), gid=$('#s1gid');
+  $('#s1go').addEventListener('click',()=>hh.focus());
+  hh.addEventListener('input',()=>{
+    const ok=hh.value.trim()!=='';
+    gate.style.display=ok?'none':'';
+    hh.setAttribute('aria-invalid',!ok);
+    save.setAttribute('aria-disabled',!ok);
+    why.style.display=ok?'none':'';
+    step.className=ok?'now':'blocked';
+    gid.style.display=ok?'none':'';
+  });
+
+  /* S2 G3 demo */
+  const boxes=$$('#s2list input'), send=$('#s2send'), s2why=$('#s2why'), s2gate=$('#s2gate');
+  boxes.forEach(b=>b.addEventListener('change',()=>{
+    const any=boxes.some(x=>x.checked);
+    send.setAttribute('aria-disabled',!any);
+    s2why.style.display=any?'none':'';
+    s2gate.style.display=any?'none':'';
+    send.textContent=any?`${boxes.filter(x=>x.checked).length}개 항목 동의하고 연동`:'선택한 항목 연동하기';
+  }));
+
+  /* drawer */
+  const drawer=$('#drawer'), body=$('#drBody'); let opener=null;
+  const content={
+    evidence:{eb:'C5 · 출처',title:'천안 청년월세 지원',html:`
+      <dl class="kv"><dt>원천</dt><dd>온통청년 · 천안시 공고 제2026-418호</dd><dt>수집</dt><dd>2026-10-14 03:00 (P0 0.2)</dd>
+      <dt>룰셋</dt><dd><span class="mono">RS-0412 v3.2</span> <span class="y-badge warn">검증 필요</span></dd><dt>추출 신뢰도</dt><dd class="mono">0.62</dd></dl>
+      <div><div class="lbl muted" style="font-size:12px;font-weight:700;margin-bottom:8px">추출 근거 문장</div>
+      <blockquote>「신청일 현재 천안시에 주민등록을 둔 <mark>만 19세 이상 34세 이하</mark> 무주택 청년으로서, 가구 소득이 <mark>기준 중위소득 60% 이하</mark>인 자」</blockquote></div>
+      <div><div class="lbl muted" style="font-size:12px;font-weight:700;margin-bottom:8px">내 조건과 비교</div>
+      <table class="t" style="min-width:0;font-size:13px"><tbody>
+        <tr><td>연령</td><td>만 27세</td><td><span class="y-badge ok">충족</span></td></tr>
+        <tr><td>거주지</td><td>천안시</td><td><span class="y-badge ok">충족</span></td></tr>
+        <tr><td>소득</td><td><span class="y-range">3–4분위 <i>범위</i></span></td><td><span class="y-badge warn">확인 중</span></td></tr></tbody></table></div>
+      <button class="y-btn outline block">원문 공고문 열기</button>`},
+    review:{eb:'C3 · 환류 경위',title:'검증 필요 — 검수 대기',html:`
+      <div class="y-notice"><b>미검증 룰셋 기반 · 검수 대기</b>전문가가 확인하면 결과와 배지가 자동으로 바뀌어요.</div>
+      <dl class="kv"><dt>사유</dt><dd>추출 신뢰도 임계 미달 (G1)</dd><dt>큐 등록</dt><dd>2026-10-14 03:12 (UC8)</dd><dt>대기 순번</dt><dd class="mono">7 / 12</dd><dt>해제 주체</dt><dd>행정 전문가</dd></dl>
+      <p class="muted" style="font-size:13px">결과를 숨기지 않고 보여 드리는 이유: 받을 수 있는 혜택을 놓치지 않도록 하기 위해서예요 (BR-MAT-02).</p>`}
+  };
+  function openDrawer(kind,from){
+    const c=content[kind]; $('#drEyebrow').textContent=c.eb; $('#drTitle').textContent=c.title; body.innerHTML=c.html;
+    opener=from; document.body.classList.add('drawer-open'); drawer.setAttribute('aria-hidden','false'); setTimeout(()=>$('#drClose').focus(),50);
+  }
+  function closeDrawer(){document.body.classList.remove('drawer-open');drawer.setAttribute('aria-hidden','true');opener&&opener.focus()}
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-drawer]');if(t)openDrawer(t.dataset.drawer,t)});
+  $('#drClose').addEventListener('click',closeDrawer); $('#scrim').addEventListener('click',closeDrawer);
+  document.addEventListener('keydown',e=>{
+    if(!document.body.classList.contains('drawer-open'))return;
+    if(e.key==='Escape')closeDrawer();
+    if(e.key==='Tab'){const f=$$('button,a,[tabindex]',drawer).filter(x=>!x.hidden);if(!f.length)return;const a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+  });
+
+  /* copy tokens */
+  $('#copyTokens').addEventListener('click',()=>copy($('#tokenCode').innerText,'토큰 CSS를 복사했어요'));
+
+  /* scrollspy */
+  const links=$$('.side nav a'); const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach(l=>l.classList.remove('on'));map.get(en.target.id)?.classList.add('on')}}),{rootMargin:'-30% 0px -60% 0px'});
+  $$('section.sec').forEach(s=>io.observe(s));
+})();
+</script>
+</body>
+</html>
