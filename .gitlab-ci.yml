@@ -1,0 +1,29 @@
+stages: [lint, check, build]
+
+lint:
+  stage: lint
+  image: node:20-alpine
+  parallel:
+    matrix:
+      - APP: [backend, frontend]
+  script: [cd $APP, npm ci, npm run format:check, npm run lint]
+
+backend:typecheck:
+  stage: check
+  image: node:20-alpine
+  script: [cd backend, npm ci, npx tsc -p .]
+
+frontend:build:
+  stage: check
+  image: node:20-alpine
+  script: [cd frontend, npm ci, npm run build]
+  artifacts: { paths: [frontend/dist] }
+
+docker:images:
+  stage: build
+  image: docker:27
+  services: [docker:27-dind]
+  only: [main]
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA backend
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA frontend
