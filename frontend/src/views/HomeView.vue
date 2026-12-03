@@ -311,11 +311,27 @@ watch(
         </div>
         <ul v-if="o" class="deadlines">
           <li v-for="d in o.deadlines" :key="d.policy_id">
-            <DdayChip :dday="d.dday" :prev="d.prev_dday" />
-            <div class="dtt">
-              <b>{{ d.title }}</b><span class="cap">{{ d.agency }} · {{ d.benefit_summary }}</span>
-            </div>
-            <VerifyBadge :status="d.verification_status" />
+            <!-- 해설 권한이 있으면 바로 쉬운 해설로, 비로그인이면 로그인 후 해설로 이동 -->
+            <component
+              :is="auth.can('explain:view') ? 'RouterLink' : !auth.isLoggedIn ? 'button' : 'div'"
+              v-bind="
+                auth.can('explain:view')
+                  ? { to: `/explain/${d.policy_id}` }
+                  : !auth.isLoggedIn
+                    ? { type: 'button', onClick: () => auth.openLogin(`/explain/${d.policy_id}`) }
+                    : {}
+              "
+              class="drow"
+              :class="{ link: auth.can('explain:view') || !auth.isLoggedIn }"
+              :title="auth.can('explain:view') || !auth.isLoggedIn ? '쉬운 해설 보기' : undefined"
+            >
+              <DdayChip :dday="d.dday" :prev="d.prev_dday" />
+              <div class="dtt">
+                <b>{{ d.title }}</b><span class="cap">{{ d.agency }} · {{ d.benefit_summary }}</span>
+              </div>
+              <VerifyBadge :status="d.verification_status" />
+              <span v-if="auth.can('explain:view') || !auth.isLoggedIn" class="go" aria-hidden="true">›</span>
+            </component>
           </li>
         </ul>
       </section>
@@ -562,11 +578,38 @@ watch(
   padding: 0;
 }
 .deadlines li {
+  border-bottom: 1px solid var(--line);
+}
+.drow {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  width: 100%;
+  padding: 10px 8px;
+  margin: 0 -8px;
+  box-sizing: content-box;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--fg);
+  text-decoration: none !important;
+}
+.drow.link {
+  cursor: pointer;
+}
+.drow.link:hover,
+.drow.link:focus-visible {
+  background: var(--surface-2);
+}
+.drow.link:hover b {
+  color: var(--accent);
+}
+.go {
+  color: var(--n-400);
+  font-size: 20px;
+  font-weight: 700;
 }
 .deadlines li:last-child {
   border-bottom: 0;
