@@ -1,0 +1,562 @@
+openapi: 3.1.0
+info:
+  title: 청년정책매칭플랫폼 API
+  version: 1.0.0
+  description: |
+    실제 구현(`backend/src/modules/*/routes.ts`)에서 옮긴 계약이다. 2026-12-02 기준.
+    - 인증: `Authorization: Bearer <JWT>` (12시간). 토큰이 없거나 만료되면 비로그인으로 처리한다.
+    - 인가: 각 operation의 `x-perm`(OR 조건). `rbac_role_permission`을 따른다.
+      권한이 없으면 403, 비로그인이면 401을 돌려준다.
+    - 오류 형식: `Error` 스키마. 게이트 차단은 `code`가 `GATE_Gn`이고 `extra.gate`에 차단 블록 정보가 들어 있다.
+    - 응답 본문 상세는 서비스 함수의 반환형을 따른다. 여기서는 게이트·식별 필드만 명시한다.
+    - 설계 근거: SD_04 §8 아키타입별 인터페이스 → 실제 경로. tag 설명에 UC·프로세스·화면을 적었다.
+      | 모듈 | SD_04 §8 | 구현 |
+      |---|---|---|
+      | M01 IN | POST /policies/import · GET /policies | 배치 잡(수동 import 없음, FR-013) · GET /policies |
+      | M02 GE | POST /rulesets/compose · GET /rulesets/{id} | 동일 |
+      | M03 IN | POST /profiles · GET /profiles/{id} | POST /profiles · GET·PATCH /profiles/me |
+      | M04 IN | POST /consents · GET /mydata | 동일 + DELETE /consents/{id} · POST /consents/fallback |
+      | M05 RV | POST /matches/screen · GET /matches | 동일 + GET /matches/{id}/evidence (C5) |
+      | M06 GE | POST /explanations/compose · GET /explanations/{id} | POST 동일 · GET /explanations/policy/{policyId} |
+      | M07 EX | POST /events/dispatch · POST /notifications | POST /events/dispatch · notify.job(배치) · /events · /notices |
+      | M08 RV | POST /reviews/verdict · POST /gates/G1/clear | 동일 + /reviews/queue · /corrections/* · /reviews/request (C6) |
+      | M09 EX | POST /aggregates/export · GET /reports | 동일 + /partnership-requests · /campaigns · /aggregates/reevaluate |
+      | M00 EV | POST /gates/{code}(/clear) · GET /trace/{type}/{id} | 발생·해제는 내부 서비스 전용 · GET /gates · GET /trace · GET /audit |
+servers:
+  - url: /api
+security:
+  - bearer: []
+
+tags:
+  - { name: system }
+  - { name: dashboard }
+  - { name: auth, description: 'M03 — UC3 사전조건(F-14 인증 보강)' }
+  - { name: profile, description: 'M03 · UC3 · P1 1.1~1.2 · S1 · G2' }
+  - { name: mydata, description: 'M04 · UC4 · P1 1.3~1.6 · S2 · G3' }
+  - { name: screening, description: 'M05 · UC5 · P2 2.1~2.3·2.5 · S3' }
+  - { name: explain, description: 'M06 · UC6 · P2 2.4 · S4' }
+  - { name: calendar, description: 'M07 · UC7 · P3 3.1~3.4 · S5' }
+  - { name: collect, description: 'M01·M02 · UC1·UC2 · P0 · S0 · G0·G1' }
+  - { name: review, description: 'M08 · UC8 · P4 · S6 · G1 해제·G4' }
+  - { name: partner, description: 'M09 · UC9 · P5 · S7 · G5' }
+  - { name: trace, description: 'M00 · G0~G5 · SD_03 §12 근거 역추적' }
+  - { name: admin }
+
+paths:
+  /health:
+    get:
+      tags: [system]
+      security: []
+      summary: 헬스체크 (DB 연결 포함)
+      responses:
+        '200': { description: '{ ok: true, db: "up", time }' }
+        '503': { description: '{ ok: false, db: "down" }' }
+
+  /dashboard/overview:
+    get:
+      tags: [dashboard]
+      security: []
+      summary: 서비스 개요 — 공개 지표만 (T104)
+      description: 정책·분야·지역·마감 임박·사용 현황. 게이트·검수 적체·수집 상태는 포함하지 않는다 (FR-003).
+      responses:
+        '200': { description: '{ kpi(공개 지표), categories, regions, deadlines }' }
+  /dashboard/ops:
+    get:
+      tags: [dashboard]
+      x-perm: [collection:monitor, review:work]
+      summary: 운영 지표 — 게이트 현황·검수 적체·수집 상태 (T104, FR-003)
+      responses:
+        '200': { description: '{ kpi: { needs_review, on_hold, review_pending, verdicts, corrections }, gates, gateTotals, collection, lastRun }' }
+        '401': { description: 비로그인 }
+        '403': { description: 권한 없음 (청년·제휴사) }
+
+  # ---------------- auth (M03) ----------------
+  /auth/signup:
+    post:
+      tags: [auth]
+      security: []
+      summary: 가입 (항상 '청년' 역할)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [loginId, password, name, email]
+              properties:
+                loginId: { type: string, pattern: '^[a-z0-9_.-]{4,30}$' }
+                password: { type: string, minLength: 8, maxLength: 72 }
+                name: { type: string, minLength: 1, maxLength: 30 }
+                email: { type: string, format: email }
+      responses:
+        '201': { $ref: '#/components/responses/Session' }
+        '409': { description: DUPLICATE (아이디 또는 이메일) }
+  /auth/login:
+    post:
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [loginId, password]
+              properties:
+                loginId: { type: string }
+                password: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '401': { description: BAD_CREDENTIALS }
+        '403': { description: INACTIVE }
+  /auth/logout:
+    post: { tags: [auth], x-perm: [authenticated], responses: { '200': { description: ok } } }
+  /auth/me:
+    get: { tags: [auth], x-perm: [authenticated], responses: { '200': { description: '{ user }' } } }
+  /auth/me/promo-consent:
+    patch:
+      tags: [auth]
+      x-perm: [authenticated]
+      summary: 제휴 홍보 수신 동의·거부 (FR-039)
+      requestBody:
+        content: { application/json: { schema: { type: object, required: [consent], properties: { consent: { type: boolean } } } } }
+      responses: { '200': { description: '{ user }' } }
+
+  # ---------------- profile (M03, G2) ----------------
+  /profiles/me:
+    get: { tags: [profile], x-perm: [profile:manage], responses: { '200': { description: '프로필 + matchable' } } }
+    patch:
+      tags: [profile]
+      x-perm: [profile:manage]
+      summary: 부분 수정 (UC3 A1), 바뀐 항목만 갱신
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/ProfileInput' } } } }
+      responses:
+        '200': { description: 갱신됨 }
+        '422': { $ref: '#/components/responses/GateG2' }
+  /profiles:
+    post:
+      tags: [profile]
+      x-perm: [profile:manage]
+      summary: 프로필 저장 (4항목 필수, FR-014)
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/ProfileInput' } } } }
+      responses:
+        '200': { description: 저장됨, 매칭 가능 }
+        '422': { $ref: '#/components/responses/GateG2' }
+
+  # ---------------- mydata (M04, G3) ----------------
+  /mydata:
+    get:
+      tags: [mydata]
+      x-perm: [mydata:manage]
+      summary: 동의 상태·마스킹 값·이력 (열람은 접근 이력에 기록)
+      parameters:
+        - { name: items, in: query, schema: { type: string }, description: '쉼표 구분 ScopeItem' }
+      responses: { '200': { description: '{ consent, scopes, values(masked), history }' } }
+  /consents:
+    post:
+      tags: [mydata]
+      x-perm: [mydata:manage]
+      summary: 항목별 동의 + 전송 요구 (기본값 모두 해제)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties: { items: { type: array, items: { $ref: '#/components/schemas/ScopeItem' } } }
+      responses:
+        '200': { description: '{ ok, consentId, fallback }. 사업자 전송 실패(UC4 E2)도 200이고 fallback=true (사유는 감사 로그에만). 성공 시 재스크리닝 이벤트' }
+        '422': { description: 'GATE_G3 — 동의 항목 0개. extra.gate 포함' }
+  /consents/fallback:
+    post:
+      tags: [mydata]
+      x-perm: [mydata:manage]
+      summary: '[프로필만으로 계속] (UC4 E1)'
+      responses: { '200': { description: 폴백 기록 } }
+  /consents/{id}:
+    delete:
+      tags: [mydata]
+      x-perm: [mydata:manage]
+      summary: 전체·항목별 철회 → 즉시 파기 (FR-018)
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: items, in: query, schema: { type: string }, description: '생략하면 전체 철회' }
+      responses: { '200': { description: '파기 결과' }, '404': { description: 유효한 동의 아님 } }
+
+  # ---------------- screening (M05) ----------------
+  /matches/screen:
+    post:
+      tags: [screening]
+      x-perm: [match:screen]
+      summary: 스크리닝 실행
+      responses:
+        '200': { description: '판정 결과 (GET /matches와 같은 형식)' }
+        '422': { description: PROFILE_REQUIRED — 프로필 미완비 }
+  /matches:
+    get:
+      tags: [screening]
+      x-perm: [match:screen]
+      responses:
+        '200':
+          description: '최신 판정 (우선순위 순). 0건이면 similar에 유사 정책과 미충족 사유 (FR-020)'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  screenedAt: { type: [string, 'null'] }
+                  total: { type: integer }
+                  matched: { type: array, items: { $ref: '#/components/schemas/Match' } }
+                  similar: { type: array, items: { $ref: '#/components/schemas/Match' } }
+                  summary: { type: object, description: '{ fit, unknown, verified, needsReview, urgent }' }
+  /matches/{id}/evidence:
+    get:
+      tags: [screening]
+      x-perm: [match:screen, review:work]
+      summary: 근거 (원천 공고 · 룰셋 버전 · 추출 근거 문장, FR-024). 청년은 자기 건만
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: '{ policy, ruleset, rules[evidence_text], snapshot }' }, '404': { description: 타인 건 } }
+
+  # ---------------- explain (M06) ----------------
+  /explanations/compose:
+    post:
+      tags: [explain]
+      x-perm: [explain:view]
+      summary: 해설 생성 또는 판본 캐시 재사용 (FR-025·026)
+      requestBody: { content: { application/json: { schema: { type: object, required: [policyId], properties: { policyId: { type: integer } } } } } }
+      responses: { '200': { description: "{ status: '성공'|'실패', summary?, checklist[], reused, applyUrl }" } }
+  /explanations/policy/{policyId}:
+    get:
+      tags: [explain]
+      x-perm: [explain:view]
+      parameters: [{ name: policyId, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: 현행 판본 해설 } }
+
+  # ---------------- calendar (M07) ----------------
+  /events:
+    get: { tags: [calendar], x-perm: [calendar:manage], responses: { '200': { description: '일정 + D-Day(조회 시점 계산) + 알림' } } }
+    post:
+      tags: [calendar]
+      x-perm: [calendar:manage]
+      summary: 정책 일정 담기 (서류준비 + 신청마감)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [matchId]
+              properties:
+                matchId: { type: integer }
+                provider: { type: [string, 'null'], enum: [Google, Apple, null], description: 'null이면 인앱' }
+      responses:
+        '201': { description: "외부 실패 시 reg_status='인앱대체' (FR-028)" }
+        '404': { description: NOT_FOUND }
+        '409': { description: DUPLICATE — 이미 담은 정책 }
+        '422': { description: 'NO_DEADLINE(상시 모집) · CLOSED(마감 지남)' }
+  /events/{id}:
+    delete: { tags: [calendar], x-perm: [calendar:manage], parameters: [{ $ref: '#/components/parameters/Id' }], responses: { '200': { description: 취소 + 남은 알림 취소 } } }
+  /events/{id}/reconnect:
+    post: { tags: [calendar], x-perm: [calendar:manage], parameters: [{ $ref: '#/components/parameters/Id' }], summary: 외부 캘린더 재연동, responses: { '200': { description: ok } } }
+  /events/dispatch:
+    post: { tags: [calendar], x-perm: [collection:monitor], summary: 도래 알림 즉시 발송 (운영 점검용, 잡과 동일 로직), responses: { '200': { description: '{ sent }' } } }
+  /notices:
+    get: { tags: [calendar], x-perm: [authenticated], summary: 통지 (재스크리닝·마감변동·검증완료 …), responses: { '200': { description: 목록 } } }
+  /notices/read:
+    post:
+      tags: [calendar]
+      x-perm: [authenticated]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { id: { type: integer, description: '생략하면 전체 읽음' } } } } } }
+      responses: { '200': { description: ok } }
+
+  # ---------------- collect / extract (M01·M02) ----------------
+  /policies:
+    get:
+      tags: [collect]
+      x-perm: [policy:read]
+      parameters: [{ name: region, in: query, schema: { type: string } }]
+      responses: { '200': { description: "정책 목록 ('보류' 룰셋 제외)" } }
+  /collection/dashboard:
+    get:
+      tags: [collect]
+      x-perm: [collection:monitor]
+      summary: S0 수집 모니터 (FR-012). 수동 수집·주기 편집·G1 해제 수단 없음 (FR-013)
+      responses: { '200': { description: '활성 차단, 적체, 이번 주기, 파이프라인, 출처 상태, 지역, 급변, 최근 공고, 실행·게이트 이력' } }
+  /rulesets/compose:
+    post:
+      tags: [collect]
+      x-perm: [review:work]
+      summary: 재추출 → 새 버전 (UC2 A1)
+      requestBody: { content: { application/json: { schema: { type: object, required: [docId], properties: { docId: { type: integer } } } } } }
+      responses: { '200': { description: '{ rulesetId, version, status, confidence }' } }
+  /rulesets/{id}:
+    get: { tags: [collect], x-perm: [review:work, collection:monitor], parameters: [{ $ref: '#/components/parameters/Id' }], responses: { '200': { description: 룰셋 + 규칙 + 근거 } } }
+
+  # ---------------- review (M08) ----------------
+  /reviews/queue:
+    get:
+      tags: [review]
+      x-perm: [review:work]
+      parameters: [{ name: status, in: query, schema: { type: string, enum: [미검증, 검토중, 보류, 완료] } }]
+      responses: { '200': { description: '건수(미검증큐·정기표본) + 마스킹 대상 목록' } }
+  /reviews/{id}:
+    get: { tags: [review], x-perm: [review:work], parameters: [{ $ref: '#/components/parameters/Id' }], responses: { '200': { description: 검수 상세 } } }
+  /reviews/verdict:
+    post:
+      tags: [review]
+      x-perm: [review:work]
+      summary: "판정. '오매칭'이면 사유 필수. '적합'·재추출은 이벤트로 M02에 넘긴다(T105) → 응답 시점에는 룰셋이 아직 바뀌지 않았을 수 있다"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reviewId, verdict]
+              properties:
+                reviewId: { type: integer }
+                verdict: { type: string, enum: [적합, 오매칭, 보류] }
+                reason: { type: [string, 'null'], maxLength: 500 }
+                correction: { oneOf: [{ $ref: '#/components/schemas/Correction' }, { type: 'null' }] }
+                reextract: { type: boolean, description: 추출 오류 → 재추출 (FR-034) }
+      responses:
+        '200': { description: "{ verdictId, verdict, feedback?: 'review.verified', correction?: { correctionId, blocked, affected }, reextract?: { queued: true } }" }
+        '400': { description: REASON_REQUIRED (BR-REV-01) }
+        '409': { description: DONE — 이미 판정한 건 }
+  /corrections/preview:
+    post:
+      tags: [review]
+      x-perm: [review:work]
+      summary: 보정 영향 범위 미리보기 (G4 판단 근거)
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [policyId, correction], properties: { policyId: { type: integer }, correction: { $ref: '#/components/schemas/Correction' } } }
+      responses: { '200': { description: '{ affected: policyId[] }. 2개 이상이면 G4' } }
+  /corrections/{id}/approve:
+    post:
+      tags: [review]
+      x-perm: [correction:approve]
+      summary: "재검토 승인 → G4 해제. 룰셋 반영과 재스크리닝은 correction.approved 이벤트로 M02가 수행(T105)"
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: ok }, '409': { description: CONFLICT — 이미 승인했거나 없음 } }
+  /gates/G1/clear:
+    post:
+      tags: [review]
+      x-perm: [review:work]
+      summary: 전문가 판정으로 G1 해제 (룰셋의 미완료 검수 건에 '적합' 기록)
+      requestBody: { content: { application/json: { schema: { type: object, required: [rulesetId], properties: { rulesetId: { type: integer } } } } } }
+      responses: { '200': { description: ok }, '404': { description: 미완료 검수 건 없음 } }
+  /reviews/request:
+    post:
+      tags: [review]
+      x-perm: [collection:monitor]
+      summary: '[검수 요청 보내기] / 취소: 자동 등록된 건을 재촉 (F-15)'
+      requestBody: { content: { application/json: { schema: { type: object, required: [rulesetId], properties: { rulesetId: { type: integer }, cancel: { type: boolean } } } } } }
+      responses: { '200': { description: ok } }
+
+  # ---------------- partner (M09, G5) ----------------
+  /partnership-requests:
+    get: { tags: [partner], x-perm: [partner:request, partner:admin], summary: '제휴사는 자기 조직 건만, partner:admin은 전체', responses: { '200': { description: 목록 } } }
+    post:
+      tags: [partner]
+      x-perm: [partner:request]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requestType, target]
+              properties:
+                requestType: { type: string, enum: [타겟홍보, 중개] }
+                target: { $ref: '#/components/schemas/Target' }
+      responses:
+        '201': { description: '접수 + 비식별 집계' }
+        '403': { description: NO_PARTNER }
+        '422': { description: 'TYPE — 타겟홍보는 지자체만, 중개는 금융사만 (BR-BIZ-02)' }
+  /partnership-requests/{id}/aggregates:
+    get:
+      tags: [partner]
+      x-perm: [partner:request, partner:admin]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: 세그먼트 집계. 임계 미달이면 수치 없이 blocked (G5)
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Segment' } } } }
+  /aggregates/export:
+    post:
+      tags: [partner]
+      x-perm: [partner:request]
+      summary: '집계 반출 (임계 미달 제외, audit_log external_export=TRUE)'
+      requestBody: { content: { application/json: { schema: { type: object, required: [requestId], properties: { requestId: { type: integer } } } } } }
+      responses: { '200': { description: 반출 데이터 } }
+  /campaigns:
+    post:
+      tags: [partner]
+      x-perm: [partner:request]
+      summary: '캠페인 집행. 채널은 조직 유형으로 고정 (지자체=B2G푸시, 금융사=B2B추천중개). 수신 동의자만 대상'
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [requestId, title], properties: { requestId: { type: integer }, title: { type: string, minLength: 2, maxLength: 200 } } }
+      responses: { '201': { description: 캠페인 + 성과 }, '404': { description: NOT_FOUND }, '422': { description: NO_RECIPIENT — 수신 동의 대상자 없음 } }
+  /reports:
+    get: { tags: [partner], x-perm: [partner:request, partner:admin], summary: '반응률·참여율 (자기 조직 / 전체)', responses: { '200': { description: 리포트 } } }
+  /aggregates/reevaluate:
+    post: { tags: [partner], x-perm: [partner:admin], summary: 표본 누적 후 G5 재평가 (FR-037), responses: { '200': { description: 재평가 결과 } } }
+
+  # ---------------- trace (M00) ----------------
+  /gates:
+    get:
+      tags: [trace]
+      x-perm: [gate:read]
+      parameters: [{ name: codes, in: query, schema: { type: string }, description: '예: G0,G1' }]
+      responses: { '200': { description: 게이트 이력 } }
+  /trace/{type}/{id}:
+    get:
+      tags: [trace]
+      x-perm: [gate:read, audit:read]
+      parameters:
+        - { name: type, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/Id' }
+      responses: { '200': { description: 대상의 게이트·감사 추적 } }
+  /audit:
+    get:
+      tags: [trace]
+      x-perm: [audit:read]
+      parameters: [{ name: limit, in: query, schema: { type: integer, maximum: 500, default: 100 } }]
+      responses: { '200': { description: 감사 로그 } }
+
+  # ---------------- admin ----------------
+  /admin/users:
+    get:
+      tags: [admin]
+      x-perm: [admin:users]
+      parameters:
+        - { name: role, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+      responses: { '200': { description: 사용자 목록 (이메일 마스킹) } }
+  /admin/users/{id}:
+    patch:
+      tags: [admin]
+      x-perm: [admin:users]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role: { type: string, enum: [청년, 전문가, 운영자, 제휴사] }
+                isActive: { type: boolean }
+                partnerId: { type: [integer, 'null'] }
+      responses: { '200': { description: ok }, '422': { description: SELF (자기 역할 변경) } }
+  /admin/roles:
+    get: { tags: [admin], x-perm: [admin:roles, admin:users], responses: { '200': { description: 역할·권한 매트릭스 } } }
+  /admin/roles/{code}/permissions:
+    put:
+      tags: [admin]
+      x-perm: [admin:roles]
+      parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [perms], properties: { perms: { type: array, items: { type: string } } } } } } }
+      responses: { '200': { description: ok }, '422': { description: 'LOCKOUT (관리자 역할에서 admin:* 제거)' } }
+  /admin/settings:
+    get:
+      tags: [admin]
+      x-perm: [admin:roles]
+      summary: 운영 설정 목록 (T110)
+      responses: { '200': { description: '{ settings: [{ key, label, owner, value, default, overridden, updatedAt }] }' }, '401': { description: 비로그인 }, '403': { description: 권한 없음 } }
+  /admin/settings/{key}:
+    parameters: [{ name: key, in: path, required: true, schema: { type: string, enum: [EXTRACT_CONFIDENCE_MIN, SAMPLE_RATE, ANON_THRESHOLD, CONSENT_VALID_DAYS, NOTIFY_STAGES, DOC_PREP_DAYS_BEFORE, COLLECT_RETRY, AUDIT_RETENTION_DAYS, PRIORITY_REGIONS] } }]
+    put:
+      tags: [admin]
+      x-perm: [admin:roles]
+      summary: 설정 변경 — 즉시 적용, 감사 '설정변경'
+      requestBody: { content: { application/json: { schema: { type: object, required: [value], properties: { value: {} } } } } }
+      responses: { '200': { description: '{ ok, key, value }' }, '404': { description: NOT_FOUND }, '422': { description: 'INVALID (범위·형식 위반)' } }
+    delete:
+      tags: [admin]
+      x-perm: [admin:roles]
+      summary: 기본값 복원 — 감사 '설정기본값복원'
+      responses: { '200': { description: '{ ok, key, value }' }, '404': { description: NOT_FOUND } }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer } }
+  responses:
+    Session:
+      description: '{ token, user: { userId, loginId, role, roleName, name, emailMasked, partnerId, partnerName, promoConsent, permissions[] } }'
+    Error:
+      description: 오류
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    GateG2:
+      description: 'GATE_G2 — 필수 4항목 미비. extra.gate = { reason, releaseActor, nextAction, field }'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, examples: [GATE_G2, GATE_G3, PROFILE_REQUIRED, REASON_REQUIRED, BAD_CREDENTIALS, DUPLICATE, NOT_FOUND, SELF, LOCKOUT] }
+            message: { type: string, description: 해요체 사용자 문구 }
+            gate: { type: object, description: 차단 블록 (사유·해제 주체·다음 행동) }
+    ScopeItem: { type: string, enum: [소득분위, 건보료, 주거형태] }
+    ProfileInput:
+      type: object
+      properties:
+        birthYm: { type: [string, 'null'], pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
+        age: { type: [integer, 'null'], minimum: 15, maximum: 99 }
+        residence: { type: [string, 'null'], minLength: 2, maxLength: 100 }
+        householdSize: { type: [integer, 'null'], minimum: 1, maximum: 20 }
+        employmentType: { type: [string, 'null'], enum: [재직, 구직, 학생, 기타, null] }
+    Match:
+      type: object
+      properties:
+        matchId: { type: integer }
+        policyId: { type: integer }
+        title: { type: string }
+        agency: { type: string }
+        region: { type: string }
+        category: { type: string }
+        benefit: { type: string }
+        deadline: { type: [string, 'null'], format: date }
+        prevDeadline: { type: [string, 'null'], format: date, description: 마감 변동 전 값 }
+        dday: { type: [integer, 'null'], description: "조회 시점 계산. null이면 '상시'" }
+        fit: { type: string, enum: [적합, 부적합, 조건미확인] }
+        badge: { type: string, enum: [검증됨, 검증 필요] }
+        rulesetVersion: { type: integer }
+        unmet: { type: [string, 'null'], description: 판단 불가 조건 (FR-019) }
+        failed: { type: array, items: { type: string }, description: 미충족 조건 라벨 }
+        eventId: { type: [integer, 'null'], description: 캘린더 등록 여부 }
+        applyUrl: { type: [string, 'null'] }
+        screenedAt: { type: string, format: date-time }
+    Correction:
+      type: object
+      required: [ruleType, comparator, thresholdNum, thresholdText]
+      properties:
+        ruleType: { type: string, enum: [나이, 소득, 거주, 가구원수, 고용형태, 주거형태] }
+        comparator: { type: [string, 'null'], enum: ['>=', '<=', '=', IN, null] }
+        thresholdNum: { type: [number, 'null'] }
+        thresholdText: { type: [string, 'null'], maxLength: 200 }
+    Target:
+      type: object
+      properties:
+        region: { type: [string, 'null'] }
+        ageBand: { type: [string, 'null'], examples: ['19-24', '25-29', '30-34'] }
+        employmentType: { type: [string, 'null'] }
+    Segment:
+      type: object
+      description: 개인 식별 필드 없음 (BR-BIZ-01). blocked=true면 수치 필드 자체가 없다 (G5)
+      required: [aggId, region, ageBand, employmentType, blocked]
+      properties:
+        aggId: { type: integer }
+        region: { type: string }
+        ageBand: { type: string }
+        employmentType: { type: string }
+        blocked: { type: boolean }
+        reason: { type: string, description: 'blocked일 때만. 예: 표본 부족 (임계 5) — 수치 비공개' }
+        sampleCount: { type: integer, description: 'blocked=false일 때만' }
+        interest: { type: string, enum: [높음, 중간, 낮음], description: 'blocked=false일 때만' }

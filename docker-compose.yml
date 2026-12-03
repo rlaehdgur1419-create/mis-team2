@@ -1,0 +1,12 @@
+# 컨테이너 배포 대안 (현재 운영은 ./check_project.sh 로 호스트에서 직접 실행)
+services:
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    ports: ["9532:9532"]
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports: ["9512:9512"]
+    depends_on: [backend]
+    restart: unless-stopped
