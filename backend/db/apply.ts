@@ -7,6 +7,7 @@ import { env } from '../src/config/env.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TABLES = [
+  'app_setting',
   'audit_log',
   'gate_event',
   'collection_run',

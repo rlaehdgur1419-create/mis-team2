@@ -5,6 +5,8 @@ import { requirePerm, invalidateRbac } from '../../middleware/auth.js';
 import { q, one, exec, tx } from '../../config/db.js';
 import { decrypt, maskEmail } from '../../common/crypto.js';
 import { audit } from '../m00-trace/service.js';
+import { updateAccount } from '../m03-profile/service.js';
+import { SETTING_DEFS, cfg, defaultsOf, overrides, refreshSettings, type SettingKey } from '../../common/settings.js';
 
 /** RBAC 관리 — 사용자 역할 부여·계정 활성화·역할별 권한 매트릭스 */
 export const adminRoutes = Router();
@@ -45,12 +47,7 @@ adminRoutes.patch(
     const role = b.role ?? u.role;
     const partnerId = b.partnerId !== undefined ? b.partnerId : u.partner_id;
     if (role === '제휴사' && !partnerId) throw new HttpError(422, '제휴사 역할은 소속 제휴 조직을 지정해야 해요', 'PARTNER_REQUIRED');
-    await exec('UPDATE app_user SET role=?, is_active=?, partner_id=? WHERE user_id=?', [
-      role,
-      b.isActive ?? u.is_active,
-      role === '제휴사' ? partnerId : null,
-      id,
-    ]);
+    await updateAccount(id, { role, isActive: Boolean(b.isActive ?? u.is_active), partnerId });
     await audit('권한변경', req.user!.userId, 'user', id, `${u.role}→${role}${b.isActive !== undefined ? ` · 활성=${b.isActive}` : ''}`);
     res.json({ ok: true });
   }),
@@ -93,5 +90,60 @@ adminRoutes.put(
       removed = before.filter((p) => !perms.includes(p));
     await audit('역할권한변경', req.user!.userId, 'role', null, `${code}: +[${added.join(',')}] -[${removed.join(',')}]`);
     res.json({ ok: true, added, removed });
+  }),
+);
+
+/* ---------- 운영 설정 (T110) — 쓰기 소유: admin, 변경마다 감사 기록 ---------- */
+adminRoutes.get(
+  '/admin/settings',
+  requirePerm('admin:roles'),
+  wrap(async (_req, res) => {
+    await refreshSettings();
+    const cur = cfg() as Record<string, unknown>;
+    const def = defaultsOf() as Record<string, unknown>;
+    const ov = new Map(overrides().map((r) => [r.setting_key, r]));
+    res.json({
+      settings: Object.entries(SETTING_DEFS).map(([key, d]) => ({
+        key,
+        label: d.label,
+        owner: d.owner,
+        value: cur[key],
+        default: def[key],
+        overridden: ov.has(key),
+        updatedAt: ov.get(key)?.updated_at ?? null,
+      })),
+    });
+  }),
+);
+adminRoutes.put(
+  '/admin/settings/:key',
+  requirePerm('admin:roles'),
+  wrap(async (req, res) => {
+    const key = String(req.params.key) as SettingKey;
+    const def = SETTING_DEFS[key];
+    if (!def) throw new HttpError(404, '없는 설정이에요', 'NOT_FOUND');
+    const parsed = def.schema.safeParse((req.body ?? {}).value);
+    if (!parsed.success) throw new HttpError(422, `값이 올바르지 않아요: ${parsed.error.issues[0]?.message ?? ''}`, 'INVALID');
+    const before = JSON.stringify((cfg() as Record<string, unknown>)[key]);
+    const value = JSON.stringify(parsed.data);
+    await exec(
+      'INSERT INTO app_setting (setting_key, setting_value, updated_at, updated_by) VALUES (?,?,NOW(),?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value), updated_at=VALUES(updated_at), updated_by=VALUES(updated_by)',
+      [key, value, req.user!.userId],
+    );
+    await refreshSettings();
+    await audit('설정변경', req.user!.userId, 'setting', null, `${key}: ${before} → ${value}`);
+    res.json({ ok: true, key, value: parsed.data });
+  }),
+);
+adminRoutes.delete(
+  '/admin/settings/:key',
+  requirePerm('admin:roles'),
+  wrap(async (req, res) => {
+    const key = String(req.params.key) as SettingKey;
+    if (!SETTING_DEFS[key]) throw new HttpError(404, '없는 설정이에요', 'NOT_FOUND');
+    await exec('DELETE FROM app_setting WHERE setting_key=?', [key]);
+    await refreshSettings();
+    await audit('설정기본값복원', req.user!.userId, 'setting', null, key);
+    res.json({ ok: true, key, value: (cfg() as Record<string, unknown>)[key] });
   }),
 );

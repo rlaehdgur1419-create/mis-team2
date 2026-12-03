@@ -1,6 +1,6 @@
 import { exec, one } from '../../config/db.js';
 import { nowSql } from '../../common/dday.js';
-import { C } from '../../common/constants.js';
+import { cfg } from '../../common/settings.js';
 import { on } from '../../common/events.js';
 
 /** 미검증 큐·정기 표본 자동 적재 (FR-032, F-15) */
@@ -15,7 +15,7 @@ export function registerReviewQueue() {
   });
   on('matches.created', async ({ matchIds }) => {
     for (const id of matchIds) {
-      if (Math.random() >= C.SAMPLE_RATE) continue;
+      if (Math.random() >= cfg().SAMPLE_RATE) continue;
       const m = await one<any>('SELECT ruleset_id, fit_result FROM match_result WHERE match_id=?', [id]);
       if (!m || m.fit_result === '부적합') continue;
       await exec(

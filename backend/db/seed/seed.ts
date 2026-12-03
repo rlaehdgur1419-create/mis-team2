@@ -213,14 +213,14 @@ for (const d of docIds) await composeRuleset(d);
 await settle();
 log('policies', CATALOG.length + 1, 'rulesets composed');
 
-/* ---------------- 5. 전문가 검수: 일부 검증됨 ---------------- */
+/* ---------------- 5. 전문가 검수: 신뢰도 미달(검증필요) 건 일부를 적합 판정 → 검증됨 ---------------- */
 const expertId = userIds.expert;
 const pend = await q<any>(
   "SELECT rt.review_id, rs.verification_status FROM review_task rt JOIN eligibility_ruleset rs ON rs.ruleset_id=rt.ruleset_id WHERE rt.task_status<>'완료' ORDER BY rt.review_id",
 );
 let verified = 0;
 for (const t of pend.filter((x) => x.verification_status === '검증필요')) {
-  if (rnd() < 0.68) {
+  if (rnd() < 0.45) {
     await decide(expertId, '박검수', { reviewId: t.review_id, verdict: '적합' });
     verified++;
   }

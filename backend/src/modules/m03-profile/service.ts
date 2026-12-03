@@ -78,3 +78,16 @@ export async function saveProfile(userId: number, input: ProfileInput, partial: 
   await audit('프로필저장', userId, 'profile', userId);
   return { ok: true as const, profile: await getProfile(userId) };
 }
+
+/**
+ * 계정 역할·활성·소속 변경. app_user 쓰기 소유는 M03 (SD_04 §3).
+ * 권한 검사(SELF·PARTNER_REQUIRED)는 호출하는 관리 라우트가 한다.
+ */
+export async function updateAccount(userId: number, a: { role: string; isActive: boolean; partnerId: number | null }) {
+  await exec('UPDATE app_user SET role=?, is_active=?, partner_id=? WHERE user_id=?', [
+    a.role,
+    a.isActive,
+    a.role === '제휴사' ? a.partnerId : null,
+    userId,
+  ]);
+}

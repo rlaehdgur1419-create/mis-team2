@@ -38,6 +38,11 @@ const routes: RouteRecordRaw[] = [
     meta: { perm: ['admin:users'], title: '사용자·역할' },
   },
   { path: '/admin/roles', component: () => import('@/views/admin/RoleAdminView.vue'), meta: { perm: ['admin:roles'], title: '권한 관리' } },
+  {
+    path: '/admin/settings',
+    component: () => import('@/views/admin/SettingsAdminView.vue'),
+    meta: { perm: ['admin:roles'], title: '운영 설정' },
+  },
   { path: '/admin/audit', component: () => import('@/views/admin/AuditView.vue'), meta: { perm: ['audit:read'], title: '감사 로그' } },
   { path: '/forbidden', component: () => import('@/views/ForbiddenView.vue'), meta: { public: true, title: '접근 권한 없음' } },
   { path: '/:pathMatch(.*)*', redirect: '/' },

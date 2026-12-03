@@ -22,7 +22,8 @@ export interface Announcement {
   };
   deadlineOffset: number; // 기준일로부터 마감까지 일수
   scanned?: boolean; // 스캔본(텍스트 추출 불가) → 보류·G1
-  partial?: boolean; // 필수항목 일부 누락 → 신뢰도 미달
+  partial?: boolean; // 필수항목 일부 누락 → 보류·G1
+  ambiguous?: boolean; // 필수항목은 있으나 단서 조항이 모호 → 신뢰도 미달 → 검증필요(검수 큐)
 }
 
 export function rawText(a: Announcement, deadline: string, start: string): string {
@@ -36,6 +37,7 @@ export function rawText(a: Announcement, deadline: string, start: string): strin
   if (c.employment) lines.push(`대상 고용형태: ${c.employment}`);
   if (c.housing) lines.push(`주거형태: ${c.housing}`);
   if (!a.partial) lines.push(`신청기간: ${start} ~ ${deadline}`);
+  if (a.ambiguous) lines.push('※ 세부 자격요건은 시·군별 세부 공고에 따라 달라질 수 있으니 별도 공고를 확인하시기 바랍니다.');
   lines.push('제출서류: 신분증 사본, 주민등록등본, 소득증빙서류');
   return lines.join('\n');
 }
@@ -69,6 +71,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '온통청년',
     externalCode: 'YC-2026-0103',
+    ambiguous: true,
     title: '대전 청년 희망통장',
     agency: '대전광역시',
     region: '대전',
@@ -117,6 +120,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '보조금24',
     externalCode: 'BJ-2026-2203',
+    ambiguous: true,
     title: '국민취업지원제도 (청년)',
     agency: '고용노동부',
     region: '전국',
@@ -153,6 +157,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '공공데이터포털',
     externalCode: 'PD-2026-3302',
+    ambiguous: true,
     title: '대전 청년 문화예술 패스',
     agency: '대전광역시',
     region: '대전',
@@ -189,6 +194,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '온통청년',
     externalCode: 'YC-2026-0106',
+    ambiguous: true,
     title: '충남 청년 교통비 지원',
     agency: '충청남도',
     region: '충남',
@@ -213,6 +219,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '보조금24',
     externalCode: 'BJ-2026-2206',
+    ambiguous: true,
     title: '청년 전세임대주택',
     agency: 'LH 한국토지주택공사',
     region: '전국',
@@ -287,6 +294,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '공공데이터포털',
     externalCode: 'PD-2026-3306',
+    ambiguous: true,
     title: '대전 청년 월세 한시 특별지원',
     agency: '대전광역시',
     region: '대전',
@@ -312,6 +320,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '온통청년',
     externalCode: 'YC-2026-0109',
+    ambiguous: true,
     title: '서산 청년 운전면허 취득 지원',
     agency: '서산시',
     region: '충남 서산',
@@ -373,6 +382,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '보조금24',
     externalCode: 'BJ-2026-2210',
+    ambiguous: true,
     title: '청년 자산형성 저축 우대금리',
     agency: '기획재정부',
     region: '전국',
@@ -397,6 +407,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '공공데이터포털',
     externalCode: 'PD-2026-3309',
+    ambiguous: true,
     title: '세종 청년 마음 쉼 상담',
     agency: '세종특별자치시',
     region: '세종',
@@ -421,6 +432,7 @@ export const CATALOG: Announcement[] = [
   A({
     sourceType: '온통청년',
     externalCode: 'YC-2026-0112',
+    ambiguous: true,
     title: '충남 청년 해외연수 지원',
     agency: '충청남도',
     region: '충남',
@@ -497,6 +509,7 @@ export const UPCOMING: Announcement[] = [
   A({
     sourceType: '보조금24',
     externalCode: 'BJ-2026-2301',
+    ambiguous: true,
     title: '청년 월세 특별지원 2차',
     agency: '국토교통부',
     region: '전국',

@@ -25,6 +25,7 @@ const NAV = [
   { to: '/partner', label: '제휴 현황', perm: 'partner:admin' },
   { to: '/admin/users', label: '사용자·역할', perm: 'admin:users' },
   { to: '/admin/roles', label: '권한 관리', perm: 'admin:roles' },
+  { to: '/admin/settings', label: '운영 설정', perm: 'admin:roles' },
   { to: '/admin/audit', label: '감사 로그', perm: 'audit:read' },
 ];
 const items = computed(() => {

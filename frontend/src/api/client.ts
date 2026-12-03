@@ -1,4 +1,6 @@
 /** fetch 래퍼 (T022): 토큰 부착·공통 오류 처리. 백엔드는 항상 같은 출처의 /api (9512 → 9532 프록시) */
+import { markDegraded, markHealthy } from '@/stores/status';
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -40,9 +42,13 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
+    markDegraded();
     throw new ApiError(0, '서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.', 'NETWORK', null);
   }
   const data = await res.json().catch(() => null);
+  // 전역 장애 배너 (T109): 5xx(프록시 502·504 포함)는 장애, 그 밖의 응답은 서버가 살아 있다는 뜻
+  if (res.status >= 500) markDegraded();
+  else markHealthy();
   if (!res.ok) {
     if (res.status === 401 && t) onUnauthorized?.();
     const e = data?.error ?? {};

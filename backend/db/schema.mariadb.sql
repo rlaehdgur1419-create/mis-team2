@@ -409,6 +409,16 @@ CREATE TABLE IF NOT EXISTS audit_log (
   FOREIGN KEY (user_id) REFERENCES app_user(user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ---------- 운영 설정 (T110, plan D-08) ----------
+-- 기본값은 backend/src/common/constants.ts. 이 테이블에는 운영자가 바꾼 값만 저장(JSON 텍스트). 쓰기 소유: admin
+CREATE TABLE IF NOT EXISTS app_setting (
+  setting_key   VARCHAR(40) PRIMARY KEY,
+  setting_value VARCHAR(500) NOT NULL,
+  updated_at    DATETIME NOT NULL,
+  updated_by    INT,
+  FOREIGN KEY (updated_by) REFERENCES app_user(user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ============================================================
 -- 뷰 7종 (T010)
 -- ============================================================

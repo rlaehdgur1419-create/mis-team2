@@ -2,7 +2,6 @@ import { q, one, exec } from '../../config/db.js';
 import { nowSql } from '../../common/dday.js';
 import { emit } from '../../common/events.js';
 import { recordGate, clearGate, audit } from '../m00-trace/service.js';
-import { applyCorrection } from '../m02-extract/service.js';
 
 export interface CorrectionInput {
   ruleType: string;
@@ -57,10 +56,15 @@ export async function approve(correctionId: number, actorId: number) {
   if (!cr || cr.approval_status === '승인') return null;
   const affected: { policy_id: number }[] = JSON.parse(cr.affected_policies ?? '[]');
   const ids = affected.map((a) => a.policy_id);
-  await applyCorrection(ids, cr.rule_type, cr.comparator, cr.threshold_num, cr.threshold_text, actorId);
   await exec("UPDATE correction_rule SET approval_status='승인', approved_at=? WHERE correction_id=?", [nowSql(), correctionId]);
   await clearGate('G4', 'correction', correctionId, '행정 전문가 재검토');
   await audit('보정규칙승인', actorId, 'correction', correctionId, cr.content);
-  emit('rescreen.requested', { policyIds: ids, reason: '판별 규칙 보정' });
+  // 룰셋 반영은 M02가 구독해서 하고, 반영이 끝나면 M02가 재스크리닝을 요청한다 (T105)
+  emit('correction.approved', {
+    correctionId,
+    policyIds: ids,
+    rule: { ruleType: cr.rule_type, comparator: cr.comparator, num: cr.threshold_num, text: cr.threshold_text },
+    actorId,
+  });
   return { approved: true, policies: ids };
 }

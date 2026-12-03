@@ -8,6 +8,16 @@ export type Events = {
   'ruleset.verified': { rulesetId: number; policyId: number };
   'matches.created': { matchIds: number[]; userId: number };
   'rescreen.requested': { policyIds?: number[]; userIds?: number[]; reason: string };
+  'consent.expired': { userId: number; consentId: number };
+  /** M08→M02 환류 (SD_04 §6·§8, T105): 판정은 M08이 기록하고, 룰셋 쓰기는 M02가 구독해서 한다 */
+  'review.verified': { rulesetId: number; actor: string; actorId: number };
+  'review.reextract': { docId: number; actorId: number };
+  'correction.approved': {
+    correctionId: number;
+    policyIds: number[];
+    rule: { ruleType: string; comparator: string | null; num: number | null; text: string | null };
+    actorId: number;
+  };
 };
 
 const bus = new EventEmitter();

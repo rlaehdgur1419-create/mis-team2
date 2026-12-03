@@ -1,8 +1,8 @@
 import { q, one, exec } from '../../config/db.js';
 import { nowSql } from '../../common/dday.js';
 import { HttpError } from '../../common/http.js';
+import { emit } from '../../common/events.js';
 import { audit } from '../m00-trace/service.js';
-import { markVerified, composeRuleset } from '../m02-extract/service.js';
 import { createCorrection, type CorrectionInput } from './correction.js';
 
 export async function queue(status?: string) {
@@ -61,7 +61,10 @@ export interface VerdictInput {
   reextract?: boolean;
 }
 
-/** 판정 기록 (FR-033·034, F-12) */
+/**
+ * 판정 기록 (FR-033·034, F-12).
+ * 룰셋 전이(검증됨·재추출)는 M02 소유라서 이벤트로 넘긴다(T105). 응답 시점에는 룰셋이 아직 바뀌지 않았을 수 있다.
+ */
 export async function decide(expertId: number, expertName: string, b: VerdictInput) {
   const t = await one<any>(
     'SELECT rt.*, rs.policy_id, rs.doc_id FROM review_task rt JOIN eligibility_ruleset rs ON rs.ruleset_id=rt.ruleset_id WHERE rt.review_id=?',
@@ -81,17 +84,21 @@ export async function decide(expertId: number, expertName: string, b: VerdictInp
   await audit(`검수판정:${b.verdict}`, expertId, 'review', b.reviewId, b.reason ?? undefined);
   const result: any = { verdictId: v.insertId, verdict: b.verdict };
   if (b.verdict === '적합') {
-    await markVerified(t.ruleset_id, `행정 전문가 ${expertName}`);
     await exec(
       "UPDATE review_task SET task_status='완료' WHERE review_id=? OR (ruleset_id=? AND sample_type='미검증큐' AND task_status<>'완료')",
       [b.reviewId, t.ruleset_id],
     );
+    emit('review.verified', { rulesetId: t.ruleset_id, actor: `행정 전문가 ${expertName}`, actorId: expertId });
+    result.feedback = 'review.verified';
   } else if (b.verdict === '보류') {
     await exec("UPDATE review_task SET task_status='보류' WHERE review_id=?", [b.reviewId]);
   } else {
     if (b.correction) result.correction = await createCorrection(v.insertId, t.policy_id, b.correction, expertId);
-    if (b.reextract) result.reextract = await composeRuleset(t.doc_id, { actorId: expertId });
     await exec("UPDATE review_task SET task_status='완료' WHERE review_id=?", [b.reviewId]);
+    if (b.reextract) {
+      emit('review.reextract', { docId: t.doc_id, actorId: expertId });
+      result.reextract = { queued: true };
+    }
   }
   return result;
 }

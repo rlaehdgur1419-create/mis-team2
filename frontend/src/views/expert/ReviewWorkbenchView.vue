@@ -74,8 +74,10 @@ async function submit() {
       correction: corr.value,
       reextract: f.reextract,
     });
-    toast(f.verdict === '적합' ? '검증됨으로 바꾸고 G1을 해제했어요' : '판정을 기록했어요');
+    toast(f.verdict === '적합' ? '판정을 기록했어요 · 검증됨 전환과 G1 해제가 곧 반영돼요' : '판정을 기록했어요');
     await loadQueue();
+    // 룰셋 전이는 M02가 이벤트로 처리한다(T105) → 반영된 상태를 한 번 더 불러온다
+    setTimeout(loadQueue, 1500);
   } catch (e: any) {
     alert(e.message);
   } finally {
@@ -85,8 +87,9 @@ async function submit() {
 async function approve(c: any) {
   if (!confirm(`영향 정책 ${c.affected_policy_cnt}개의 판정이 바뀌어요. 재검토를 마치고 승인할까요?`)) return;
   await post(`/corrections/${c.correction_id}/approve`);
-  toast('보정 규칙을 반영하고 재스크리닝을 시작했어요');
+  toast('보정 규칙을 승인했어요 · 룰셋 반영과 재스크리닝이 곧 진행돼요');
   loadQueue();
+  setTimeout(loadQueue, 1500);
 }
 const rl = (r: any) => (r.threshold_num != null ? `${r.comparator} ${r.threshold_num}` : `${r.comparator ?? ''} ${r.threshold_text ?? ''}`);
 </script>
@@ -286,7 +289,7 @@ const rl = (r: any) => (r.threshold_num != null ? `${r.comparator} ${r.threshold
         <div v-else-if="result" class="ok-box">
           ✓ 판정 {{ result.verdict }} 기록됨<template v-if="result.correction">
             · 보정 규칙 {{ result.correction.blocked ? 'G4 승인 대기' : '즉시 반영' }}</template
-          ><template v-if="result.reextract"> · 재추출 결과 {{ result.reextract.status }}</template>
+          ><template v-if="result.reextract"> · 원문 재추출 요청됨 (새 판본은 목록에 곧 나타나요)</template>
         </div>
         <div v-if="sel.verdicts.length" class="card">
           <h3>판정 이력</h3>

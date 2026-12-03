@@ -60,7 +60,9 @@ export function heuristicExtract(text: string): Extraction {
   if (!rules.some((r) => r.rule_type === '나이')) missing.push('나이');
   if (!rules.some((r) => r.rule_type === '거주')) missing.push('거주');
   if (!dl) missing.push('마감');
-  const confidence = Math.max(0.3, Math.min(0.97, 0.95 - missing.length * 0.18 + (rules.length >= 4 ? 0.02 : 0)));
+  // 단서 조항(별도 공고·변경 가능)이 있으면 추출 규칙이 최종 자격과 다를 수 있다 → 신뢰도 감점
+  const hedged = /별도\s*공고|달라질\s*수\s*있|추후\s*(안내|공지)/.test(text);
+  const confidence = Math.max(0.3, Math.min(0.97, 0.95 - missing.length * 0.18 - (hedged ? 0.25 : 0) + (rules.length >= 4 ? 0.02 : 0)));
   return { rules, deadline: dl?.[1] ?? null, documents: docs, confidence: Number(confidence.toFixed(3)), missing, engine: 'heuristic' };
 }
 

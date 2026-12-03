@@ -46,3 +46,11 @@ export async function screenableRulesets() {
   );
   return rs.map((r) => ({ ...r, rules: rules.filter((x) => x.ruleset_id === r.ruleset_id) }));
 }
+
+/**
+ * 판정 스냅샷의 민감 항목 파기 (FR-018, F-04). match_result 쓰기 소유는 M05 (SD_04 §3).
+ * M04 철회·만료가 같은 트랜잭션(conn)으로 호출해 즉시 파기를 보장한다.
+ */
+export async function purgeSensitive(userId: number, c: PoolConnection) {
+  await exec('UPDATE match_result SET sensitive_snapshot=NULL WHERE user_id=? AND sensitive_snapshot IS NOT NULL', [userId], c);
+}

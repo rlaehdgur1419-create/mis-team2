@@ -1,6 +1,6 @@
 import { q, one, exec, tx } from '../../config/db.js';
 import { nowSql } from '../../common/dday.js';
-import { C } from '../../common/constants.js';
+import { cfg } from '../../common/settings.js';
 import { emit, on } from '../../common/events.js';
 import { recordGate, clearGate, audit } from '../m00-trace/service.js';
 import { connectors, type FetchedItem } from './connectors/index.js';
@@ -29,7 +29,7 @@ export async function runCollection(trigger = '스케줄러') {
       );
       let items: FetchedItem[] | null = null,
         lastErr = '';
-      for (let i = 0; i <= C.COLLECT_RETRY && !items; i++) {
+      for (let i = 0; i <= cfg().COLLECT_RETRY && !items; i++) {
         try {
           items = await con.fetch(known);
         } catch (e: any) {
@@ -37,7 +37,7 @@ export async function runCollection(trigger = '스케줄러') {
         }
       }
       if (!items) {
-        await finishRun(runId, '연기', { new: 0, changed: 0, failed: 1 }, `재시도 ${C.COLLECT_RETRY}회 실패: ${lastErr}`);
+        await finishRun(runId, '연기', { new: 0, changed: 0, failed: 1 }, `재시도 ${cfg().COLLECT_RETRY}회 실패: ${lastErr}`);
         await exec("UPDATE data_source SET source_state='실패', last_run_at=? WHERE source_id=?", [nowSql(), src.source_id]);
         await recordGate('G0', 'source', src.source_id, `${src.name} 수집 실패 — 이번 주기 연기 (${lastErr})`);
         summary.push({ source: src.name, status: '연기' });
@@ -46,7 +46,8 @@ export async function runCollection(trigger = '스케줄러') {
       await clearGate('G0', 'source', src.source_id, '자동 (다음 주기 재개)');
       items.sort(
         (a, b) =>
-          Number(!C.PRIORITY_REGIONS.some((r) => a.a.region.includes(r))) - Number(!C.PRIORITY_REGIONS.some((r) => b.a.region.includes(r))),
+          Number(!cfg().PRIORITY_REGIONS.some((r) => a.a.region.includes(r))) -
+          Number(!cfg().PRIORITY_REGIONS.some((r) => b.a.region.includes(r))),
       );
       const n = { new: 0, changed: 0, failed: 0 };
       const newPolicies: number[] = [],

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * HOME — 서비스 전반 대시보드. 비로그인도 서비스 구조(P0~P5)·게이트·지표를 이해할 수 있고,
+ * HOME — 서비스 전반 대시보드. 비로그인도 서비스 구조(P0~P5)·게이트 설명·공개 지표를 볼 수 있고,
  * 로그인하면 역할별 '내 할 일' 패널이 맨 위에 붙는다 (FR-001 역할 분기).
+ * 게이트 현황·검수 적체·수집 상태는 운영자·전문가에게만 /dashboard/ops 로 불러온다 (FR-003, F-07).
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { get } from '@/api/client';
@@ -12,12 +13,21 @@ import BarChart from '@/components/BarChart.vue';
 
 const auth = useAuth();
 const o = ref<any>(null);
+/** 운영 지표 (운영자·전문가만) */
+const ops = ref<any>(null);
+const canOps = computed(() => auth.can('collection:monitor') || auth.can('review:work'));
 const mine = ref<any>(null);
 const err = ref('');
 
 const GATES = [
   { code: 'G0', name: '수집 실패', desc: '공공데이터 수집 실패 → 이번 주기 연기', who: '자동 (다음 주기)', screen: 'S0' },
-  { code: 'G1', name: '추출 미검증', desc: '신뢰도 미달·필수항목 누락 → 룰셋 자동 적용 차단', who: '행정 전문가 검수', screen: 'S0·S6' },
+  {
+    code: 'G1',
+    name: '추출 미검증',
+    desc: '필수항목 누락·원문 파싱 실패 → 룰셋 자동 적용 차단 (신뢰도만 미달이면 검증 필요로 노출)',
+    who: '행정 전문가 검수',
+    screen: 'S0·S6',
+  },
   { code: 'G2', name: '프로필 미충족', desc: '필수 4항목 누락 → 저장·매칭 차단', who: '본인 재입력', screen: 'S1' },
   { code: 'G3', name: '마이데이터 미동의', desc: '민감정보 수집 차단 (프로필만으로 폴백)', who: '본인 동의', screen: 'S2' },
   { code: 'G4', name: '보정 영향', desc: '보정 규칙이 다른 정책에 영향 → 반영 차단', who: '전문가 재검토', screen: 'S6' },
@@ -71,8 +81,8 @@ const flow = computed(() => {
       p: 'P4',
       title: '검수·규칙 환류',
       uc: 'UC8',
-      metric: `대기 ${k.review_pending ?? '-'}건`,
-      sub: `판정 ${k.verdicts ?? '-'} · 보정 ${k.corrections ?? '-'}`,
+      metric: ops.value ? `대기 ${ops.value.kpi.review_pending}건` : '전문가 표본 검수',
+      sub: ops.value ? `판정 ${ops.value.kpi.verdicts} · 보정 ${ops.value.kpi.corrections}` : '오매칭은 규칙 보정으로 환류',
       to: '/expert/review',
       perm: 'review:work',
       icon: '🧑‍⚖️',
@@ -89,20 +99,23 @@ const flow = computed(() => {
     },
   ];
 });
-const openOf = (c: string) => o.value?.gates.find((g: any) => g.gate_code === c)?.open_cnt ?? 0;
-const totalOf = (c: string) => o.value?.gateTotals.find((g: any) => g.gate_code === c)?.total ?? 0;
-const verifiedRate = computed(() => {
-  const k = o.value?.kpi;
-  if (!k) return 0;
-  const t = k.verified + k.needs_review + k.on_hold;
-  return t ? Math.round((k.verified / t) * 100) : 0;
-});
+const openOf = (c: string) => ops.value?.gates.find((g: any) => g.gate_code === c)?.open_cnt ?? 0;
+const totalOf = (c: string) => ops.value?.gateTotals.find((g: any) => g.gate_code === c)?.total ?? 0;
 const maxCat = computed(() => Math.max(1, ...(o.value?.categories ?? []).map((c: any) => c.cnt)));
 const maxReg = computed(() => Math.max(1, ...(o.value?.regions ?? []).map((c: any) => c.cnt)));
 const chart = computed(() =>
-  (o.value?.collection ?? []).map((d: any) => ({ label: d.day, values: [Number(d.new_cnt), Number(d.changed_cnt), Number(d.failed)] })),
+  (ops.value?.collection ?? []).map((d: any) => ({ label: d.day, values: [Number(d.new_cnt), Number(d.changed_cnt), Number(d.failed)] })),
 );
 
+async function loadOps() {
+  ops.value = null;
+  if (!canOps.value) return;
+  try {
+    ops.value = await get('/dashboard/ops');
+  } catch (e: any) {
+    err.value = e.message;
+  }
+}
 async function loadMine() {
   mine.value = null;
   if (!auth.user) return;
@@ -129,8 +142,15 @@ onMounted(async () => {
     err.value = e.message;
   }
   loadMine();
+  loadOps();
 });
-watch(() => auth.user?.userId, loadMine);
+watch(
+  () => auth.user?.userId,
+  () => {
+    loadMine();
+    loadOps();
+  },
+);
 </script>
 
 <template>
@@ -154,8 +174,7 @@ watch(() => auth.user?.userId, loadMine);
           <span class="v num">{{ o.kpi.open_policies }}</span><span class="k">지금 신청 가능한 정책</span>
         </div>
         <div class="hs">
-          <span class="v num">{{ verifiedRate }}<small>%</small></span
-          ><span class="k">전문가 검증 완료율</span>
+          <span class="v num">{{ o.kpi.verified }}</span><span class="k">전문가가 검증한 자격요건</span>
         </div>
         <div class="hs">
           <span class="v num">{{ o.kpi.matched_users }}</span><span class="k">맞춤 혜택을 찾은 청년</span>
@@ -300,15 +319,15 @@ watch(() => auth.user?.userId, loadMine);
           </li>
         </ul>
       </section>
-      <!-- 룰셋 검증 -->
-      <section class="card">
+      <!-- 룰셋 검증 (운영자·전문가 전용) -->
+      <section v-if="ops" class="card">
         <h3>자격요건 룰셋 검증 상태</h3>
-        <div v-if="o" class="stack">
+        <div class="stack">
           <div
             v-for="r in [
-              { k: '검증됨', v: o.kpi.verified, c: 'var(--ok-fg)' },
-              { k: '검증 필요', v: o.kpi.needs_review, c: 'var(--warn-fg)' },
-              { k: '보류 (G1)', v: o.kpi.on_hold, c: 'var(--hold-fg)' },
+              { k: '검증됨', v: o?.kpi.verified ?? 0, c: 'var(--ok-fg)' },
+              { k: '검증 필요', v: ops.kpi.needs_review, c: 'var(--warn-fg)' },
+              { k: '보류 (G1)', v: ops.kpi.on_hold, c: 'var(--hold-fg)' },
             ]"
             :key="r.k"
           >
@@ -317,7 +336,10 @@ watch(() => auth.user?.userId, loadMine);
             </div>
             <div class="bar">
               <i
-                :style="{ width: (r.v / Math.max(1, o.kpi.verified + o.kpi.needs_review + o.kpi.on_hold)) * 100 + '%', background: r.c }"
+                :style="{
+                  width: (r.v / Math.max(1, (o?.kpi.verified ?? 0) + ops.kpi.needs_review + ops.kpi.on_hold)) * 100 + '%',
+                  background: r.c,
+                }"
               />
             </div>
           </div>
@@ -333,17 +355,18 @@ watch(() => auth.user?.userId, loadMine);
         <p class="muted">게이트는 사라지지 않는 차단 블록으로 표시하고, 해제 주체만 풀 수 있어요.</p>
       </div>
       <div class="grid g3">
-        <div v-for="g in GATES" :key="g.code" class="gcard card" :class="{ active: openOf(g.code) }">
+        <div v-for="g in GATES" :key="g.code" class="gcard card" :class="{ active: ops && openOf(g.code) }">
           <div class="row">
             <span class="gid mono">{{ g.code }}</span><b>{{ g.name }}</b
             ><span class="spacer" /><span class="cap">{{ g.screen }}</span>
           </div>
           <p class="cap" style="margin: 6px 0">{{ g.desc }}</p>
-          <div class="row">
+          <div v-if="ops" class="row">
             <span class="chip" :class="openOf(g.code) ? 'gate' : 'ok'">{{
               openOf(g.code) ? `차단 중 ${openOf(g.code)}` : '차단 없음'
             }}</span><span class="cap">누적 {{ totalOf(g.code) }} · 해제: {{ g.who }}</span>
           </div>
+          <p v-else class="cap">해제: {{ g.who }}</p>
         </div>
       </div>
     </section>
@@ -379,7 +402,7 @@ watch(() => auth.user?.userId, loadMine);
           </div>
         </div>
       </section>
-      <section class="card">
+      <section v-if="ops" class="card">
         <h3>최근 14일 수집</h3>
         <BarChart
           :data="chart"
@@ -389,7 +412,9 @@ watch(() => auth.user?.userId, loadMine);
             { name: '연기(G0)', color: 'var(--gate-border)' },
           ]"
         />
-        <p v-if="o.lastRun" class="cap">마지막 실행 {{ o.lastRun.started_at }} · {{ o.lastRun.name }} · {{ o.lastRun.run_status }}</p>
+        <p v-if="ops.lastRun" class="cap">
+          마지막 실행 {{ ops.lastRun.started_at }} · {{ ops.lastRun.name }} · {{ ops.lastRun.run_status }}
+        </p>
       </section>
     </div>
   </div>

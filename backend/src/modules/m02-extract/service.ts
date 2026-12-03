@@ -1,16 +1,19 @@
 import type { PoolConnection } from 'mysql2/promise';
 import { q, one, exec, tx } from '../../config/db.js';
 import { nowSql } from '../../common/dday.js';
-import { C } from '../../common/constants.js';
+import { cfg } from '../../common/settings.js';
 import { emit, on } from '../../common/events.js';
 import { recordGate, clearGate, audit } from '../m00-trace/service.js';
 import { parseDoc } from './parser.js';
 import { extract, type ExtractedRule } from './llm.js';
 
 /**
- * 룰셋 생성 (FR-008~011). 판본마다 새 버전, 정책당 현행 1개.
- * 신뢰도 ≥ 임계 && 필수(나이·거주·마감) 충족 → '검증필요'(노출 + 검수 큐), 아니면 '보류' + G1.
- * overrideRules: 전문가 수정(F-12) 시 직접 지정한 규칙
+ * 룰셋 생성 (FR-008~011, FR-021). 판본마다 새 버전, 정책당 현행 1개.
+ * 상태 전이 (T102 결정 A — 코드를 명세에 맞춤):
+ *  - 신뢰도 ≥ 임계 && 필수(나이·거주·마감) 충족 → '검증됨' (queued_at 없음, G1 없음)
+ *  - 신뢰도 미달이지만 필수 충족(판정 가능)       → '검증필요' (노출 + 검수 큐 자동 등록, G1 없음)
+ *  - 필수 누락 또는 파싱 실패                     → '보류' + G1
+ * overrideRules: 전문가 수정(F-12)·보정 규칙 반영 시 직접 지정한 규칙 → '검증됨'
  */
 export async function composeRuleset(docId: number, opts: { overrideRules?: ExtractedRule[]; actorId?: number } = {}) {
   const doc = await one<any>('SELECT * FROM announcement_doc WHERE doc_id=?', [docId]);
@@ -33,8 +36,9 @@ export async function composeRuleset(docId: number, opts: { overrideRules?: Extr
     const ex = await extract(parsed.text);
     ({ rules, confidence, missing, deadline, engine } = ex);
   }
-  const pass = opts.overrideRules ? true : confidence >= C.EXTRACT_CONFIDENCE_MIN && missing.length === 0;
-  const status = opts.overrideRules ? '검증됨' : pass ? '검증필요' : '보류';
+  const complete = parsed.ok && missing.length === 0;
+  const confident = confidence >= cfg().EXTRACT_CONFIDENCE_MIN;
+  const status = opts.overrideRules ? '검증됨' : !complete ? '보류' : confident ? '검증됨' : '검증필요';
   const rulesetId = await tx(async (c) => {
     const v = await one<any>('SELECT COALESCE(MAX(version),0)+1 AS v FROM eligibility_ruleset WHERE policy_id=?', [doc.policy_id], c);
     await exec('UPDATE eligibility_ruleset SET is_current=FALSE WHERE policy_id=? AND is_current=TRUE', [doc.policy_id], c);
@@ -49,7 +53,7 @@ export async function composeRuleset(docId: number, opts: { overrideRules?: Extr
   if (status === '보류') {
     const why =
       reason ||
-      `추출 신뢰도 ${confidence.toFixed(2)} (임계 ${C.EXTRACT_CONFIDENCE_MIN})${missing.length ? ` · 필수항목 누락: ${missing.join('·')}` : ''} · 자동 룰셋화 보류 (BR-EXT-02)`;
+      `필수항목 누락: ${missing.join('·')} · 추출 신뢰도 ${confidence.toFixed(2)} (임계 ${cfg().EXTRACT_CONFIDENCE_MIN}) · 자동 룰셋화 보류 (BR-EXT-02)`;
     await recordGate('G1', 'ruleset', rulesetId, why);
   }
   await audit('룰셋생성', opts.actorId ?? null, 'ruleset', rulesetId, `${engine} · ${status} · conf ${confidence}`);
@@ -115,10 +119,29 @@ export async function getRuleset(id: number) {
   return { ...rs, rules, versions };
 }
 
+/** 환류 처리 실패는 판정을 되돌리지 않고 M00 감사 로그에 남긴다 (T105) */
+async function feedback(actorId: number | null, target: string, id: number, fn: () => Promise<unknown>) {
+  try {
+    await fn();
+  } catch (e: any) {
+    console.error(`[m02] 환류 실패 ${target}#${id}:`, e);
+    await audit('환류실패', actorId, target, id, String(e?.message ?? e).slice(0, 200));
+  }
+}
+
 export function registerExtractSubscribers() {
   on('collect.completed', async ({ docIds }) => {
     for (const d of docIds) await composeRuleset(d);
   });
+  // M08 → M02 환류 (SD_04 §6·§8, T105)
+  on('review.verified', ({ rulesetId, actor, actorId }) => feedback(actorId, 'ruleset', rulesetId, () => markVerified(rulesetId, actor)));
+  on('review.reextract', ({ docId, actorId }) => feedback(actorId, 'doc', docId, () => composeRuleset(docId, { actorId })));
+  on('correction.approved', ({ correctionId, policyIds, rule, actorId }) =>
+    feedback(actorId, 'correction', correctionId, async () => {
+      await applyCorrection(policyIds, rule.ruleType, rule.comparator, rule.num, rule.text, actorId);
+      emit('rescreen.requested', { policyIds, reason: '판별 규칙 보정' });
+    }),
+  );
 }
 
 export { clearGate };

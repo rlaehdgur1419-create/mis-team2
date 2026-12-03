@@ -120,6 +120,15 @@ export async function dispatchDue() {
 
 /** 마감 변동 구독 (FR-030, BR-CAL-02 트리거 이관): 등록자 전원 일정·알림 갱신 + 전후 비교 통지 */
 export function registerCalendarSubscribers() {
+  // 동의 만료 → 재동의 안내 (T106). user_notice 쓰기 소유는 M07
+  on('consent.expired', async ({ userId }) => {
+    await notify(
+      userId,
+      '시스템',
+      '마이데이터 동의 기간이 끝났어요',
+      '동의 기간이 끝나 연동한 소득·건보료·주거 정보를 지웠어요. 지금 결과는 입력한 프로필만으로 판정한 거예요. 원하면 마이데이터 화면에서 다시 연동할 수 있어요.',
+    );
+  });
   on('deadline.changed', async ({ policyId, prev, next, changeType }) => {
     const evs = await q<any>(
       "SELECT ce.*, p.title FROM calendar_event ce JOIN policy p ON p.policy_id=ce.policy_id WHERE ce.policy_id=? AND ce.reg_status<>'취소' AND ce.event_type='신청마감'",

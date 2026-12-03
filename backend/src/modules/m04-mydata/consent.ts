@@ -1,7 +1,7 @@
 import type { PoolConnection } from 'mysql2/promise';
 import { exec, one, q, pool } from '../../config/db.js';
 import { addDays, nowSql, ymd } from '../../common/dday.js';
-import { C } from '../../common/constants.js';
+import { cfg } from '../../common/settings.js';
 import { SCOPE_ITEMS, type ScopeItem } from './provider.js';
 
 type Conn = PoolConnection | typeof pool;
@@ -40,7 +40,7 @@ export async function grant(c: PoolConnection, userId: number, items: ScopeItem[
   await exec("UPDATE mydata_consent SET consent_status='철회' WHERE user_id=? AND consent_status='동의'", [userId], c);
   const r = await exec(
     'INSERT INTO mydata_consent (user_id, consent_status, consented_at, valid_until) VALUES (?,?,?,?)',
-    [userId, '동의', nowSql(), ymd(addDays(new Date(), C.CONSENT_VALID_DAYS))],
+    [userId, '동의', nowSql(), ymd(addDays(new Date(), cfg().CONSENT_VALID_DAYS))],
     c,
   );
   for (const it of SCOPE_ITEMS)

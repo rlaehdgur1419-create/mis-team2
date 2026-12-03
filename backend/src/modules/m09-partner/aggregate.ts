@@ -1,5 +1,5 @@
 import { q, exec, one } from '../../config/db.js';
-import { C } from '../../common/constants.js';
+import { cfg } from '../../common/settings.js';
 import { recordGate, clearGate } from '../m00-trace/service.js';
 
 export interface Target {
@@ -31,13 +31,14 @@ export async function aggregate(requestId: number, t: Target) {
   );
   await exec('DELETE FROM demand_aggregate WHERE request_id=?', [requestId]);
   for (const r of rows) {
-    const below = r.cnt < C.ANON_THRESHOLD;
+    const below = r.cnt < cfg().ANON_THRESHOLD;
     const level = r.cnt >= 40 ? '높음' : r.cnt >= 15 ? '중간' : '낮음';
     const ins = await exec(
       'INSERT INTO demand_aggregate (request_id, region, age_band, employment_type, interest_level, sample_count, below_threshold) VALUES (?,?,?,?,?,?,?)',
       [requestId, r.region, r.age_band, r.employment_type, below ? null : level, r.cnt, below],
     );
-    if (below) await recordGate('G5', 'aggregate', ins.insertId, `표본 ${C.ANON_THRESHOLD}건 미만 세그먼트 — 집계 제공 거부 (BR-BIZ-01)`);
+    if (below)
+      await recordGate('G5', 'aggregate', ins.insertId, `표본 ${cfg().ANON_THRESHOLD}건 미만 세그먼트 — 집계 제공 거부 (BR-BIZ-01)`);
   }
   return view(requestId);
 }
@@ -53,7 +54,7 @@ export async function view(requestId: number) {
           ageBand: r.age_band,
           employmentType: r.employment_type,
           blocked: true,
-          reason: `표본 부족 (임계 ${C.ANON_THRESHOLD}) — 수치 비공개`,
+          reason: `표본 부족 (임계 ${cfg().ANON_THRESHOLD}) — 수치 비공개`,
         }
       : {
           aggId: r.agg_id,
@@ -76,7 +77,7 @@ export async function reevaluate() {
       'SELECT COUNT(*) AS cnt FROM user_activity WHERE region=? AND age_band=? AND employment_type=? AND occurred_at >= NOW() - INTERVAL 90 DAY',
       [b.region, b.age_band, b.employment_type],
     );
-    if (r.cnt >= C.ANON_THRESHOLD) {
+    if (r.cnt >= cfg().ANON_THRESHOLD) {
       await exec("UPDATE demand_aggregate SET below_threshold=FALSE, sample_count=?, interest_level='낮음' WHERE agg_id=?", [
         r.cnt,
         b.agg_id,
