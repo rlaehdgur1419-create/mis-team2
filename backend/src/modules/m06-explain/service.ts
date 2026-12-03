@@ -1,6 +1,6 @@
 import { q, one, exec, tx } from '../../config/db.js';
 import { env } from '../../config/env.js';
-import { nowSql } from '../../common/dday.js';
+import { nowSql, dday } from '../../common/dday.js';
 import { HttpError } from '../../common/http.js';
 import { audit } from '../m00-trace/service.js';
 
@@ -64,7 +64,7 @@ async function viaClaude(text: string): Promise<Gen | null> {
 /** 해설 생성 (FR-025·026): 판본(doc)별 재사용, 실패 시 '요약 미제공' + 원문 링크 */
 export async function compose(policyId: number, userId: number | null) {
   const p = await one<any>(
-    `SELECT p.*, d.doc_id, d.raw_text, d.raw_uri, d.revision_no FROM policy p
+    `SELECT p.*, rs.verification_status, d.doc_id, d.raw_text, d.raw_uri, d.revision_no FROM policy p
      JOIN eligibility_ruleset rs ON rs.policy_id=p.policy_id AND rs.is_current=TRUE JOIN announcement_doc d ON d.doc_id=rs.doc_id WHERE p.policy_id=?`,
     [policyId],
   );
@@ -97,6 +97,10 @@ export async function compose(policyId: number, userId: number | null) {
     agency: p.agency,
     benefit: p.benefit_summary,
     deadline: p.current_deadline,
+    dday: dday(p.current_deadline),
+    category: p.category,
+    region: p.region,
+    verification: p.verification_status,
     status: ex.gen_status,
     summary: ex.summary_text,
     checklist: items.map((i) => i.label),
