@@ -570,3 +570,46 @@ export const UPCOMING: Announcement[] = [
     scanned: true,
   }),
 ];
+
+/**
+ * 신청하러 가기 링크 — 실제 신청 창구가 있는 정책은 그 사이트로, 그 외에는 주관 기관 공식 홈페이지로 연결한다.
+ * (온통청년 상세 경로는 모의 externalCode 라 실제 페이지가 없어 오류 화면이 뜬다.)
+ */
+const APPLY_BY_TITLE: Record<string, string> = {
+  청년도약계좌: 'https://ylaccount.kinfa.or.kr',
+  청년주택드림청약통장: 'https://nhuf.molit.go.kr',
+  '국민취업지원제도 (청년)': 'https://www.work24.go.kr',
+  '청년 마음건강 바우처': 'https://www.bokjiro.go.kr',
+  '청년 내일채움공제': 'https://www.work24.go.kr',
+  '청년 전세임대주택': 'https://apply.lh.or.kr',
+  '청년 농업인 영농정착 지원': 'https://www.agrix.go.kr',
+  '청년 일경험 지원사업': 'https://www.work24.go.kr',
+  '청년 버팀목 전세자금 대출': 'https://nhuf.molit.go.kr',
+  '청년 근로장려금': 'https://www.hometax.go.kr',
+  '청년 월세 특별지원 2차': 'https://www.bokjiro.go.kr',
+  '청년 건강검진 지원': 'https://www.nhis.or.kr',
+};
+const AGENCY_HOME: Record<string, string> = {
+  천안시: 'https://www.cheonan.go.kr',
+  충청남도: 'https://www.chungnam.go.kr',
+  대전광역시: 'https://www.daejeon.go.kr',
+  세종특별자치시: 'https://www.sejong.go.kr',
+  아산시: 'https://www.asan.go.kr',
+  공주시: 'https://www.gongju.go.kr',
+  논산시: 'https://www.nonsan.go.kr',
+  서산시: 'https://www.seosan.go.kr',
+  당진시: 'https://www.dangjin.go.kr',
+  보령시: 'https://www.brcn.go.kr',
+  홍성군: 'https://www.hongseong.go.kr',
+  금융위원회: 'https://www.fsc.go.kr',
+  국토교통부: 'https://www.molit.go.kr',
+  고용노동부: 'https://www.moel.go.kr',
+  보건복지부: 'https://www.mohw.go.kr',
+  'LH 한국토지주택공사': 'https://www.lh.or.kr',
+  농림축산식품부: 'https://www.mafra.go.kr',
+  국세청: 'https://www.nts.go.kr',
+  과학기술정보통신부: 'https://www.msit.go.kr',
+  기획재정부: 'https://www.moef.go.kr',
+};
+export const applyUrlOf = (a: Pick<Announcement, 'title' | 'agency'>): string =>
+  APPLY_BY_TITLE[a.title] ?? AGENCY_HOME[a.agency] ?? 'https://www.youthcenter.go.kr';

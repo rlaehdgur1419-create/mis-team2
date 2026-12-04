@@ -7,7 +7,7 @@ import bcrypt from 'bcryptjs';
 import { pool, q, one, exec } from '../../src/config/db.js';
 import { encrypt, emailHash } from '../../src/common/crypto.js';
 import { addDays, ymd, nowSql } from '../../src/common/dday.js';
-import { CATALOG, rawText } from '../../src/modules/m01-collect/connectors/catalog.js';
+import { CATALOG, applyUrlOf, rawText } from '../../src/modules/m01-collect/connectors/catalog.js';
 import { registerCollectSubscribers, runCollection } from '../../src/modules/m01-collect/service.js';
 import { registerExtractSubscribers, composeRuleset } from '../../src/modules/m02-extract/service.js';
 import { registerReviewQueue } from '../../src/modules/m08-review/queue.js';
@@ -175,7 +175,7 @@ for (const [i, a] of CATALOG.entries()) {
       a.region,
       a.category,
       a.benefit,
-      `https://www.youthcenter.go.kr/policy/${a.externalCode}`,
+      applyUrlOf(a),
       deadline,
       `${ymd(created)} 0${i % 9}:30:00`,
     ],

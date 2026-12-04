@@ -4,6 +4,7 @@ import { cfg } from '../../common/settings.js';
 import { emit, on } from '../../common/events.js';
 import { recordGate, clearGate, audit } from '../m00-trace/service.js';
 import { connectors, type FetchedItem } from './connectors/index.js';
+import { applyUrlOf } from './connectors/catalog.js';
 import { startRun, finishRun } from './repo.js';
 
 let running = false;
@@ -93,7 +94,7 @@ async function upsert(sourceId: number, it: FetchedItem) {
           a.region,
           a.category,
           a.benefit,
-          `https://www.youthcenter.go.kr/policy/${a.externalCode}`,
+          applyUrlOf(a),
           it.deadline,
         ],
         c,
