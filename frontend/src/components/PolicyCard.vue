@@ -2,8 +2,10 @@
 /** 정책 카드 (SD_05 §09): 제목·기관·혜택·D-Day·검증 배지·근거 칩 */
 import VerifyBadge from './VerifyBadge.vue';
 import DdayChip from './DdayChip.vue';
+import { useAuth } from '@/stores/auth';
 defineProps<{ m: any }>();
 defineEmits<{ evidence: []; explain: []; calendar: [] }>();
+const auth = useAuth();
 const CAT_ICON: Record<string, string> = { 주거: '🏠', 일자리: '💼', 금융: '💰', 교육: '📚', 복지: '🤝', 문화: '🎭' };
 </script>
 <template>
@@ -27,7 +29,7 @@ const CAT_ICON: Record<string, string> = { 주거: '🏠', 일자리: '💼', �
       <span v-if="m.fit === '조건미확인'" class="chip warn">조건 미확인</span>
       <button class="chip brand ev" @click="$emit('evidence')">§ 근거</button>
     </div>
-    <p v-if="m.badge !== '검증됨'" class="note">미검증 룰셋 기반 · 검수 대기. 확인되면 알려드릴게요.</p>
+    <p v-if="m.badge !== '검증됨' && auth.user?.isAdmin" class="note">미검증 룰셋 기반 · 검수 대기. 확인되면 알려드릴게요.</p>
     <p v-if="m.unmet" class="note warnline">확인 못 한 조건: {{ m.unmet }} — 마이데이터를 연동하면 정확해져요.</p>
     <p v-if="m.failed?.length" class="note">맞지 않는 조건: {{ m.failed.join(', ') }}</p>
     <div class="row acts">

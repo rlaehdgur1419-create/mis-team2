@@ -2,8 +2,10 @@
 /** C5 출처 드로어 (FR-024): 화면 전환 없이 원천 공고·룰셋 버전·근거 문장. Esc 닫힘, 포커스 복귀 */
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import VerifyBadge from './VerifyBadge.vue';
+import { useAuth } from '@/stores/auth';
 defineProps<{ data: any | null; loading?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
+const auth = useAuth();
 const panel = ref<HTMLElement | null>(null);
 const opener = document.activeElement as HTMLElement | null;
 const onKey = (e: KeyboardEvent) => {
@@ -51,7 +53,7 @@ const label = (r: any) => {
             <span class="chip mono">룰셋 v{{ data.ruleset.version }}</span>
             <span v-if="data.ruleset.confidence != null" class="chip mono">신뢰도 {{ Number(data.ruleset.confidence).toFixed(2) }}</span>
           </div>
-          <div v-if="data.ruleset.status !== '검증됨'" class="info-box" style="margin-bottom: 12px">
+          <div v-if="data.ruleset.status !== '검증됨' && auth.user?.isAdmin" class="info-box" style="margin-bottom: 12px">
             미검증 룰셋 기반 · 검수 대기<template v-if="data.ruleset.queuedAt"> ({{ data.ruleset.queuedAt.slice(0, 10) }} 큐 등록)</template
             >. 확인되면 알려드릴게요.
           </div>
