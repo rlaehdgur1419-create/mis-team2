@@ -3,6 +3,7 @@ import { env } from '../../config/env.js';
 import { nowSql, dday } from '../../common/dday.js';
 import { HttpError } from '../../common/http.js';
 import { audit } from '../m00-trace/service.js';
+import { originalUri } from '../m01-collect/original.js';
 
 interface Gen {
   summary: string;
@@ -106,6 +107,6 @@ export async function compose(policyId: number, userId: number | null) {
     checklist: items.map((i) => i.label),
     reused,
     revision: p.revision_no,
-    original: { uri: p.raw_uri, applyUrl: p.apply_url, text: p.raw_text },
+    original: { uri: originalUri(p.doc_id), applyUrl: p.apply_url, text: p.raw_text },
   };
 }

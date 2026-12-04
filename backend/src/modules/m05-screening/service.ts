@@ -6,6 +6,7 @@ import { getProfile } from '../m03-profile/service.js';
 import { mydataForScreening } from '../m04-mydata/service.js';
 import { judge } from './rules.js';
 import { replaceLatest, screenableRulesets } from './repo.js';
+import { originalUri } from '../m01-collect/original.js';
 
 /**
  * 스크리닝 (FR-019~021). 프로필(+동의된 마이데이터)로 현행 룰셋을 판정하고 우선순위로 정렬해 저장.
@@ -114,7 +115,7 @@ export async function evidence(matchId: number, userId: number | null) {
   const m = await one<any>('SELECT * FROM match_result WHERE match_id=?', [matchId]);
   if (!m || (userId != null && m.user_id !== userId)) throw new HttpError(404, '매칭 결과를 찾을 수 없어요', 'NOT_FOUND');
   const rs = await one<any>(
-    'SELECT rs.*, d.raw_uri, d.file_type, d.revision_no, d.collected_at, d.raw_text FROM eligibility_ruleset rs JOIN announcement_doc d ON d.doc_id=rs.doc_id WHERE rs.ruleset_id=?',
+    'SELECT rs.*, d.doc_id, d.raw_uri, d.file_type, d.revision_no, d.collected_at, d.raw_text FROM eligibility_ruleset rs JOIN announcement_doc d ON d.doc_id=rs.doc_id WHERE rs.ruleset_id=?',
     [m.ruleset_id],
   );
   const policy = await one<any>(
@@ -143,7 +144,7 @@ export async function evidence(matchId: number, userId: number | null) {
       applyUrl: policy.apply_url,
     },
     doc: {
-      uri: rs.raw_uri,
+      uri: originalUri(rs.doc_id),
       fileType: rs.file_type,
       revision: rs.revision_no,
       collectedAt: rs.collected_at,

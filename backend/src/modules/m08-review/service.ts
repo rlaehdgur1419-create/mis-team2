@@ -4,6 +4,7 @@ import { HttpError } from '../../common/http.js';
 import { emit } from '../../common/events.js';
 import { audit } from '../m00-trace/service.js';
 import { createCorrection, type CorrectionInput } from './correction.js';
+import { originalUri } from '../m01-collect/original.js';
 
 export async function queue(status?: string) {
   const counts = await q<any>('SELECT * FROM v_review_queue');
@@ -50,7 +51,7 @@ export async function detail(reviewId: number) {
   );
   const gate = await one<any>("SELECT * FROM v_open_gate WHERE gate_code='G1' AND subject_type='ruleset' AND subject_id=?", [t.ruleset_id]);
   if (t.task_status === '미검증') await exec("UPDATE review_task SET task_status='검토중' WHERE review_id=?", [reviewId]);
-  return { task: t, ruleset: rs, rules, sample, verdicts, gate };
+  return { task: t, ruleset: rs && { ...rs, raw_uri: originalUri(rs.doc_id) }, rules, sample, verdicts, gate };
 }
 
 export interface VerdictInput {

@@ -17,6 +17,7 @@ import { reviewRoutes } from './modules/m08-review/routes.js';
 import { partnerRoutes } from './modules/m09-partner/routes.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { dashboardRoutes } from './modules/dashboard/routes.js';
+import { originalRoutes } from './modules/m01-collect/original.js';
 
 export function createApp() {
   const app = express();
@@ -41,6 +42,7 @@ export function createApp() {
     profileRoutes,
     traceRoutes,
     collectRoutes,
+    originalRoutes,
     extractRoutes,
     mydataRoutes,
     screeningRoutes,
