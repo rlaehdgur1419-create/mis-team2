@@ -81,6 +81,9 @@ onMounted(load);
             받을 수 있는 혜택 <span class="num" style="color: var(--accent)">{{ r.summary.fit }}건</span>을 찾았어요
           </h1>
           <p>조건 확인이 더 필요한 정책 {{ r.summary.unknown }}건 · 7일 안에 마감 {{ r.summary.urgent }}건</p>
+          <p v-if="r.summary.incomeFit" class="cap">
+            내 소득분위로 신청할 수 있는 소득 기준 정책 {{ r.summary.incomeFit }}건을 맨 앞에 보여 드려요.
+          </p>
         </div>
         <button class="btn btn-outline" :disabled="busy" @click="rescreen">{{ busy ? '확인 중…' : '다시 확인하기' }}</button>
       </div>
@@ -112,6 +115,27 @@ onMounted(load);
           @calendar="addCal(m)"
         />
       </TransitionGroup>
+      <section v-if="r.incomeLimited?.length && filter === 'all'" class="limited">
+        <div class="lim-head">
+          <h2 class="t3">
+            소득 조건 때문에 신청이 어려운 정책 <span class="num">{{ r.incomeLimited.length }}건</span>
+          </h2>
+          <p class="cap">
+            다른 조건은 맞지만 내 소득분위가 기준을 넘어요. 정책 정보는 볼 수 있고, 신청하러 가기를 누르면 제약 안내가 먼저 떠요.
+            <RouterLink to="/mydata">소득 정보 확인하기</RouterLink>
+          </p>
+        </div>
+        <div class="grid g3">
+          <PolicyCard
+            v-for="m in r.incomeLimited.filter((x: any) => !cat || x.category === cat)"
+            :key="m.matchId"
+            :m="m"
+            @evidence="openEvidence(m)"
+            @explain="router.push(`/explain/${m.policyId}`)"
+            @calendar="addCal(m)"
+          />
+        </div>
+      </section>
       <div v-if="!r.matched.length" class="card">
         <p class="t3">지금 조건으로 받을 수 있는 혜택이 없어요</p>
         <p class="muted">조건이 비슷한 정책과 맞지 않는 이유를 보여 드릴게요.</p>
@@ -131,6 +155,17 @@ onMounted(load);
   </div>
 </template>
 <style scoped>
+.limited {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}
+.lim-head {
+  margin-bottom: 12px;
+}
+.lim-head h2 {
+  margin: 0 0 4px;
+}
 .sim {
   margin: 8px 0 0;
   padding-left: 18px;

@@ -3,6 +3,7 @@
  * 실제 서비스 로직(수집·추출·스크리닝·검수·일정·제휴)을 그대로 호출해 일관된 상태를 만든다.
  * 실행: npm run db:reset  (스키마 재생성 + 시드)
  */
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { pool, q, one, exec } from '../../src/config/db.js';
 import { encrypt, emailHash } from '../../src/common/crypto.js';
@@ -122,8 +123,11 @@ async function addUser(loginId: string, pw: string, role: string, name: string, 
   userIds[loginId] = r.insertId;
   return r.insertId;
 }
-await addUser('admin', 'admin1234!', '운영자', '김운영');
-await addUser('ops', 'ops1234!', '운영자', '이관제');
+// 관리자(운영자) 계정 비밀번호는 공개하지 않는다 (R2-8). backend/.env 의 SEED_ADMIN_PASSWORD 로 정하고, 없으면 무작위로 만들어 한 번만 출력한다
+const adminPw = process.env.SEED_ADMIN_PASSWORD || `${randomBytes(9).toString('base64url')}!`;
+if (!process.env.SEED_ADMIN_PASSWORD) console.log(`[seed] SEED_ADMIN_PASSWORD 가 없어 관리자 비밀번호를 새로 만들었어요: ${adminPw}`);
+await addUser('admin', adminPw, '운영자', '김운영');
+await addUser('ops', adminPw, '운영자', '이관제');
 await addUser('expert', 'expert1234!', '전문가', '박검수');
 await addUser('expert2', 'expert1234!', '전문가', '최행정');
 await addUser('partner', 'partner1234!', '제휴사', '정지자체', 1);

@@ -37,7 +37,7 @@ npm run format:check  # 서식 검사 (CI 에서 실행)
 
 | 역할 | 아이디 | 비밀번호 | 첫 화면 |
 |---|---|---|---|
-| 운영자(관리자) | `admin` / `ops` | `admin1234!` / `ops1234!` | 수집 모니터 S0 · 사용자·역할 · 권한 관리 · 감사 로그 |
+| 운영자(관리자) | `admin` / `ops` | 공개하지 않음 (`backend/.env`의 `SEED_ADMIN_PASSWORD`) | 수집 모니터 S0 · 사용자·역할 · 권한 관리 · 감사 로그 |
 | 행정 전문가 | `expert` / `expert2` | `expert1234!` | 검수 워크벤치 S6 |
 | 제휴사 | `partner`(충남) · `partner2`(대전) · `bank`(금융사) | `partner1234!` | 제휴 성과 S7 |
 | 청년 | `demo` | `demo1234!` | 내 혜택 S3 |

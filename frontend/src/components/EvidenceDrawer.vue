@@ -2,6 +2,7 @@
 /** C5 출처 드로어 (FR-024): 화면 전환 없이 원천 공고·룰셋 버전·근거 문장. Esc 닫힘, 포커스 복귀 */
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import VerifyBadge from './VerifyBadge.vue';
+import ApplyLink from './ApplyLink.vue';
 import { useAuth } from '@/stores/auth';
 defineProps<{ data: any | null; loading?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
@@ -76,7 +77,9 @@ const label = (r: any) => {
           <pre class="orig quote">{{ data.doc.excerpt }}</pre>
           <div class="row">
             <a class="btn btn-outline btn-sm" :href="data.doc.uri" target="_blank" rel="noopener">원문 파일</a
-            ><a class="btn btn-outline btn-sm" :href="data.policy.applyUrl" target="_blank" rel="noopener">신청 페이지</a>
+            ><ApplyLink v-if="data.policy.applyUrl" class="btn btn-outline btn-sm" :href="data.policy.applyUrl" :limit="data.incomeLimit"
+              >신청 페이지</ApplyLink
+            >
           </div>
           <p class="cap" style="margin-top: 12px">판정 시각 {{ data.screenedAt }} — 판정 당시 룰셋 버전으로 고정 저장돼요.</p>
         </template>

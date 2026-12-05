@@ -12,13 +12,6 @@ const err = ref('');
 const busy = ref(false);
 const idInput = ref<HTMLInputElement | null>(null);
 
-const DEMO = [
-  { id: 'demo', pw: 'demo1234!', role: '청년', desc: '혜택 찾기·캘린더' },
-  { id: 'admin', pw: 'admin1234!', role: '운영자', desc: '관리자 · 수집 모니터·권한' },
-  { id: 'expert', pw: 'expert1234!', role: '전문가', desc: '검수 워크벤치' },
-  { id: 'partner', pw: 'partner1234!', role: '제휴사', desc: '충남 지자체 성과' },
-];
-
 watch(
   () => auth.loginOpen,
   async (o) => {
@@ -50,11 +43,6 @@ async function submit() {
     busy.value = false;
   }
 }
-function fill(d: (typeof DEMO)[number]) {
-  loginId.value = d.id;
-  password.value = d.pw;
-  submit();
-}
 function close() {
   auth.loginOpen = false;
 }
@@ -85,15 +73,6 @@ function close() {
         <p class="cap" style="text-align: center; margin: 12px 0 0">
           처음이신가요? <RouterLink to="/signup" @click="close">회원가입</RouterLink> (청년 계정으로 가입돼요)
         </p>
-        <div class="demo">
-          <div class="cap" style="font-weight: 700; margin-bottom: 6px">테스트 계정으로 바로 들어가기</div>
-          <div class="grid g2" style="gap: 8px">
-            <button v-for="d in DEMO" :key="d.id" class="demo-btn" type="button" @click="fill(d)">
-              <span class="chip" :class="{ 운영자: 'gate', 전문가: 'warn', 제휴사: 'info', 청년: 'brand' }[d.role]">{{ d.role }}</span>
-              <b class="mono">{{ d.id }}</b><span class="cap">{{ d.desc }}</span>
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   </Teleport>
@@ -127,30 +106,6 @@ function close() {
   font-size: 14px;
   font-weight: 600;
   margin: 0 0 12px;
-}
-.demo {
-  margin-top: 20px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-}
-.demo-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: var(--r-sm);
-  padding: 10px;
-  cursor: pointer;
-  font: inherit;
-  color: var(--fg);
-  text-align: left;
-  min-height: 44px;
-}
-.demo-btn:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 @media (max-width: 640px) {
   .scrim {

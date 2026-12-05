@@ -1,13 +1,15 @@
 <script setup lang="ts">
 /** S2 마이데이터 동의 (UC4, G3): 항목별 체크(기본 해제), 벽+폴백 병치, 마스킹 표기, 항목별·전체 철회, 홍보 수신 동의 */
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { get, post, del } from '@/api/client';
+import { get, post, put, del } from '@/api/client';
 import { useAuth } from '@/stores/auth';
 import { toast } from '@/stores/toast';
 import GateBlock from '@/components/GateBlock.vue';
 import ProgressRail from '@/components/ProgressRail.vue';
 import LockedAction from '@/components/LockedAction.vue';
+import IncomeGuide from '@/components/IncomeGuide.vue';
+import { MEDIAN_YEAR, bandOf, clampHousehold, decileOfAnnual, parseBand } from '@/data/medianIncome';
 
 const auth = useAuth();
 const router = useRouter();
@@ -21,10 +23,77 @@ const data = ref<any>(null);
 const gate = ref<any>(null);
 const busy = ref(false);
 const fallbackMsg = ref('');
+const guideOpen = ref(false);
+/** 내 소득분위 구간(마스킹, 예: '3–4분위'). 직접 입력한 연소득이 있으면 그 값을 먼저 쓴다 */
+const myBand = computed(() =>
+  parseBand(data.value?.selfIncome?.band ?? data.value?.values?.find((v: any) => v.item === '소득분위')?.masked),
+);
+
+/* R2-12 연소득 직접 입력 → 기준 중위소득으로 소득분위 재산정 */
+const household = ref<number | null>(null);
+const incomeMan = ref<number | ''>('');
+const editingIncome = ref(false);
+const savingIncome = ref(false);
+const incomeErr = ref('');
+const hh = computed(() => data.value?.selfIncome?.householdSize ?? clampHousehold(household.value));
+const previewBand = computed(() =>
+  incomeMan.value === '' || Number(incomeMan.value) < 0 ? null : bandOf(decileOfAnnual(Number(incomeMan.value) * 10_000, hh.value)),
+);
+async function saveIncome() {
+  incomeErr.value = '';
+  if (incomeMan.value === '' || Number(incomeMan.value) < 0) {
+    incomeErr.value = '연소득을 만 원 단위 숫자로 입력해 주세요';
+    return;
+  }
+  savingIncome.value = true;
+  try {
+    data.value = await put('/mydata/self-income', { annualIncome: Math.round(Number(incomeMan.value) * 10_000) });
+    incomeMan.value = '';
+    editingIncome.value = false;
+    toast(`소득분위를 다시 계산했어요 (${data.value.selfIncome.band})`);
+  } catch (e: any) {
+    incomeErr.value = e.message;
+  } finally {
+    savingIncome.value = false;
+  }
+}
+/* R2-13 직접 입력으로 계산한 소득분위를 '연동된 정보'에 반영 */
+const linking = ref(false);
+const flashItem = ref('');
+const linkedCard = ref<HTMLElement | null>(null);
+async function linkIncome() {
+  linking.value = true;
+  try {
+    data.value = await post('/mydata/self-income/link');
+    toast(`연동된 정보의 소득분위를 ${data.value.selfIncome.band}로 업데이트했어요`);
+    flashItem.value = '소득분위';
+    await nextTick();
+    linkedCard.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => (flashItem.value = ''), 2400);
+  } catch (e: any) {
+    toast(e.message);
+  } finally {
+    linking.value = false;
+  }
+}
+const valueOf = (item: string) => data.value?.values?.find((v: any) => v.item === item);
+async function deleteIncome() {
+  if (
+    !confirm(
+      data.value?.selfIncome?.linkedBefore
+        ? '직접 입력한 연소득을 지울까요? 이 값으로 연동한 소득분위도 함께 바로 파기돼요.'
+        : '직접 입력한 연소득을 지울까요? 저장된 값은 바로 파기돼요.',
+    )
+  )
+    return;
+  data.value = await del('/mydata/self-income');
+  toast('직접 입력한 연소득을 지웠어요');
+}
 const agreedNow = computed(() => (data.value?.consent?.scopes ?? []).filter((s: any) => s.agreed).map((s: any) => s.item));
 
 async function load() {
   data.value = await get('/mydata');
+  if (household.value == null) household.value = (await get('/profiles/me').catch(() => null))?.profile?.householdSize ?? null;
 }
 onMounted(load);
 function toggle(k: string) {
@@ -81,21 +150,23 @@ async function revokeItem(item?: string) {
       </div>
     </div>
 
-    <section v-if="data?.consent" class="card" style="margin-bottom: 16px">
+    <section v-if="data?.consent" ref="linkedCard" class="card" style="margin-bottom: 16px">
       <div class="card-head">
         <h3>연동된 정보</h3>
         <span class="cap">유효기간 {{ data.consent.validUntil }}까지</span>
       </div>
       <table class="table">
         <tbody>
-          <tr v-for="s in data.consent.scopes" :key="s.item">
+          <tr v-for="s in data.consent.scopes" :key="s.item" :class="{ flash: flashItem === s.item }">
             <td>
               <b>{{ s.item }}</b>
             </td>
             <td>
-              <span v-if="data.values.find((v: any) => v.item === s.item)" class="mask num">{{
-                data.values.find((v: any) => v.item === s.item).masked
-              }}</span><span v-else class="cap">{{ s.revokedAt ? '철회·파기됨' : '동의 안 함' }}</span>
+              <span v-if="valueOf(s.item)" class="mask num">{{ valueOf(s.item).masked }}</span><span v-else class="cap">{{
+                s.revokedAt ? '철회·파기됨' : s.agreed ? '값 없음' : '동의 안 함'
+              }}</span>
+              <span v-if="valueOf(s.item)?.source === '직접입력'" class="chip brand src">직접 입력</span>
+              <button v-if="s.item === '소득분위'" type="button" class="btn btn-ghost btn-sm" @click="guideOpen = true">ⓘ 구간 안내</button>
             </td>
             <td style="text-align: right">
               <button v-if="s.agreed" class="btn btn-ghost btn-sm" @click="revokeItem(s.item)">철회</button>
@@ -104,13 +175,81 @@ async function revokeItem(item?: string) {
         </tbody>
       </table>
       <div class="row" style="margin-top: 10px">
-        <span class="cap">민감값은 범위로만 보여 드리고, 눌러도 정확값은 표시하지 않아요.</span><span class="spacer" /><button
-          class="btn btn-outline btn-sm"
-          @click="revokeItem()"
-        >
-          전체 철회
-        </button>
+        <span class="cap">민감값은 범위로만 보여 드리고, 눌러도 정확값은 표시하지 않아요. 지금 값은 시연용 모의 데이터예요.</span
+        ><span class="spacer" /><button class="btn btn-outline btn-sm" @click="revokeItem()">전체 철회</button>
       </div>
+    </section>
+
+    <section class="card self-income" style="margin-bottom: 16px">
+      <div class="card-head">
+        <h3>연소득 직접 입력 <span class="chip">선택</span></h3>
+        <button type="button" class="btn btn-ghost btn-sm" @click="guideOpen = true">ⓘ 소득분위 안내</button>
+      </div>
+      <p class="cap" style="margin: 0 0 12px">
+        마이데이터는 사업자 인증이 필요한 민감정보라 지금은 시연용 모의 데이터예요. 가구 연소득을 직접 입력하면
+        {{ MEDIAN_YEAR }}년 기준 중위소득으로 소득분위를 다시 계산해 혜택 판정에 써요. 직접 입력한 값이 마이데이터 소득분위보다 먼저 쓰이고,
+        '마이데이터에 연동'을 누르면 위 연동된 정보에도 반영돼요.
+      </p>
+
+      <div v-if="data?.selfIncome && !editingIncome" class="saved">
+        <div>
+          <span class="cap">입력한 연소득</span>
+          <b class="mask num">{{ data.selfIncome.masked }}</b>
+        </div>
+        <div>
+          <span class="cap">다시 계산한 소득분위</span>
+          <b class="num">{{ data.selfIncome.band }}</b>
+          <span class="cap">{{ data.selfIncome.householdSize }}인 가구 기준</span>
+        </div>
+        <div class="row" style="gap: 6px">
+          <span v-if="data.selfIncome.linked" class="chip ok">✓ 마이데이터 연동됨</span>
+          <button
+            v-else
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="linking"
+            data-testid="self-income-link"
+            @click="linkIncome"
+          >
+            {{ linking ? '연동 중…' : data.selfIncome.linkedBefore ? '바뀐 값 다시 연동' : '마이데이터에 연동' }}
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" @click="editingIncome = true">다시 입력</button>
+          <button type="button" class="btn btn-ghost btn-sm" @click="deleteIncome">삭제</button>
+        </div>
+      </div>
+      <p v-if="data?.selfIncome && !data.selfIncome.householdFromProfile" class="cap warn-line">
+        프로필에 가구원 수가 없어 1인 가구로 계산했어요. <RouterLink to="/profile">프로필에서 가구원 수 입력</RouterLink>
+      </p>
+
+      <form v-if="!data?.selfIncome || editingIncome" class="inc-form" @submit.prevent="saveIncome">
+        <label class="field" style="margin: 0">
+          <span class="label">가구 연소득 (세전)</span>
+          <span class="inc-input">
+            <input
+              v-model="incomeMan"
+              class="input num"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
+              placeholder="예: 3200"
+              aria-describedby="inc-help"
+              data-testid="self-income"
+            /><span class="unit">만 원</span>
+          </span>
+          <span id="inc-help" class="cap"
+            >1인 가구면 본인 연소득을, 여러 명이면 가구원 소득을 모두 더해 입력해요. ({{ hh }}인 가구 기준)</span
+          >
+        </label>
+        <p v-if="previewBand" class="cap preview">
+          예상 소득분위 <b class="num">{{ previewBand }}</b>
+        </p>
+        <p v-if="incomeErr" class="cap warn-line" role="alert">{{ incomeErr }}</p>
+        <div class="row" style="gap: 6px">
+          <button class="btn btn-primary btn-sm" :disabled="savingIncome">{{ savingIncome ? '계산 중…' : '저장하고 다시 계산' }}</button>
+          <button v-if="editingIncome" type="button" class="btn btn-ghost btn-sm" @click="editingIncome = false">취소</button>
+        </div>
+      </form>
     </section>
 
     <section class="card">
@@ -132,7 +271,11 @@ async function revokeItem(item?: string) {
           <span v-if="agreedNow.includes(it.k)" class="chip ok" style="margin-left: auto">연동 중</span>
         </button>
       </div>
-      <button class="btn btn-ghost btn-sm" type="button" @click="picked = ITEMS.map((i) => i.k)">전체 선택</button>
+      <div class="row">
+        <button class="btn btn-ghost btn-sm" type="button" @click="picked = ITEMS.map((i) => i.k)">전체 선택</button>
+        <span class="spacer" />
+        <button class="btn btn-ghost btn-sm" type="button" @click="guideOpen = true">ⓘ 소득분위가 뭔가요?</button>
+      </div>
     </section>
 
     <div class="y-split">
@@ -186,6 +329,7 @@ async function revokeItem(item?: string) {
         </li>
       </ul>
     </details>
+    <IncomeGuide :open="guideOpen" :my-band="myBand" @close="guideOpen = false" />
   </div>
 </template>
 
@@ -244,6 +388,68 @@ async function revokeItem(item?: string) {
   border-radius: 6px;
   font-weight: 700;
 }
+.saved {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.saved > div:not(.row) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+}
+.saved .row {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.src {
+  margin-left: 6px;
+}
+tr.flash td {
+  animation: flash 2.4s ease-out;
+}
+@keyframes flash {
+  0%,
+  40% {
+    background: var(--accent-soft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  tr.flash td {
+    animation: none;
+    background: var(--accent-soft);
+  }
+}
+.inc-form {
+  display: grid;
+  gap: 10px;
+}
+.inc-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+}
+.unit {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.preview {
+  margin: 0;
+}
+.warn-line {
+  margin: 8px 0 0;
+  color: var(--gate-fg);
+}
 .hist {
   list-style: none;
   padding: 0;
@@ -253,7 +459,8 @@ async function revokeItem(item?: string) {
   font-size: 14px;
 }
 @media (max-width: 640px) {
-  .y-split {
+  .y-split,
+  .saved {
     grid-template-columns: 1fr;
   }
 }

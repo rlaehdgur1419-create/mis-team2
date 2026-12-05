@@ -4,6 +4,7 @@ import { nowSql, dday } from '../../common/dday.js';
 import { HttpError } from '../../common/http.js';
 import { audit } from '../m00-trace/service.js';
 import { originalUri } from '../m01-collect/original.js';
+import { incomeLimitFor } from '../m05-screening/incomeLimit.js';
 
 interface Gen {
   summary: string;
@@ -108,5 +109,7 @@ export async function compose(policyId: number, userId: number | null) {
     reused,
     revision: p.revision_no,
     original: { uri: originalUri(p.doc_id), applyUrl: p.apply_url, text: p.raw_text },
+    /** R2-14 내 소득분위로는 신청이 어려우면 { required, myBand } — 신청 버튼에서 경고창 */
+    incomeLimit: await incomeLimitFor(userId, policyId),
   };
 }

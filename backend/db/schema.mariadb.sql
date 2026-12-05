@@ -163,6 +163,15 @@ CREATE TABLE IF NOT EXISTS mydata_consent_scope (
   FOREIGN KEY (consent_id) REFERENCES mydata_consent(consent_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- R2-12 연소득 직접 입력: 마이데이터 사업자 연동 없이 본인이 입력한 가구 연소득(원, 암호화).
+-- 소득분위는 저장하지 않고, 사용할 때마다 기준 중위소득과 프로필 가구원 수로 다시 계산한다.
+CREATE TABLE IF NOT EXISTS self_income (
+  user_id           INT PRIMARY KEY,
+  annual_income_enc VARCHAR(400) NOT NULL,
+  entered_at        DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES app_user(user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS mydata_value (
   mydata_id   INT AUTO_INCREMENT PRIMARY KEY,
   user_id     INT NOT NULL,
@@ -175,6 +184,9 @@ CREATE TABLE IF NOT EXISTS mydata_value (
   FOREIGN KEY (user_id) REFERENCES app_user(user_id),
   FOREIGN KEY (consent_id) REFERENCES mydata_consent(consent_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- R2-13 값 출처: 마이데이터 사업자 수신 / 연소득 직접 입력으로 계산해 연동
+ALTER TABLE mydata_value ADD COLUMN IF NOT EXISTS value_source VARCHAR(10) NOT NULL DEFAULT '마이데이터';
 
 CREATE TABLE IF NOT EXISTS consent_access_log (
   access_id   INT AUTO_INCREMENT PRIMARY KEY,
@@ -455,7 +467,7 @@ FROM gate_event WHERE released_at IS NULL;
 
 -- F-04: 항목별 철회·유효기간 반영, 복호 없이 범위만
 CREATE OR REPLACE VIEW v_mydata_masked AS
-SELECT mv.mydata_id, mv.user_id, mv.scope_item, COALESCE(mv.value_band,'***') AS value_masked, mv.received_at
+SELECT mv.mydata_id, mv.user_id, mv.scope_item, COALESCE(mv.value_band,'***') AS value_masked, mv.received_at, mv.value_source
 FROM mydata_value mv
 JOIN mydata_consent c ON c.consent_id = mv.consent_id
 JOIN mydata_consent_scope s ON s.consent_id = c.consent_id AND s.scope_item = mv.scope_item

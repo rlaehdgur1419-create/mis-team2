@@ -27,11 +27,16 @@ const CAT_ICON: Record<string, string> = { 주거: '🏠', 일자리: '💼', �
     <div class="row">
       <VerifyBadge :status="m.badge" />
       <span v-if="m.fit === '조건미확인'" class="chip warn">조건 미확인</span>
+      <span v-if="m.incomeFit" class="chip ok">내 소득분위 신청 가능</span>
+      <span v-if="m.incomeLimit" class="chip gate">소득 조건 제약</span>
       <button class="chip brand ev" @click="$emit('evidence')">§ 근거</button>
     </div>
     <p v-if="m.badge !== '검증됨' && auth.user?.isAdmin" class="note">미검증 룰셋 기반 · 검수 대기. 확인되면 알려드릴게요.</p>
     <p v-if="m.unmet" class="note warnline">확인 못 한 조건: {{ m.unmet }} — 마이데이터를 연동하면 정확해져요.</p>
     <p v-if="m.failed?.length" class="note">맞지 않는 조건: {{ m.failed.join(', ') }}</p>
+    <p v-if="m.incomeLimit" class="note warnline">
+      {{ m.incomeLimit.required }} 대상이라 내 소득분위로는 신청이 어려워요. 정책 정보는 볼 수 있어요.
+    </p>
     <div class="row acts">
       <button class="btn btn-outline btn-sm" @click="$emit('explain')">쉬운 해설 보기</button>
       <button v-if="!m.eventId" class="btn btn-secondary btn-sm" @click="$emit('calendar')">📅 일정에 담기</button>

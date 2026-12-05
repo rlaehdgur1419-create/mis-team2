@@ -4,6 +4,7 @@ import { nowSql } from '../../common/dday.js';
 import { recordGate, clearGate, audit } from '../m00-trace/service.js';
 import { activeConsent, grant, logAccess } from './consent.js';
 import { mockProvider, band, type ScopeItem } from './provider.js';
+import { selfIncomeDecile, selfIncomeView } from './selfIncome.js';
 
 /** 동의 후 연동 (FR-016·017). 동의 항목이 없으면 G3 기록 후 폴백 안내 */
 export async function consentAndFetch(userId: number, items: ScopeItem[]) {
@@ -33,7 +34,7 @@ export async function consentAndFetch(userId: number, items: ScopeItem[]) {
       await exec(
         `INSERT INTO mydata_value (user_id, consent_id, scope_item, value_enc, value_band, received_at)
         SELECT ?,?,?,?,?,? FROM mydata_consent_scope WHERE consent_id=? AND scope_item=? AND agreed=TRUE
-        ON DUPLICATE KEY UPDATE consent_id=VALUES(consent_id), value_enc=VALUES(value_enc), value_band=VALUES(value_band), received_at=VALUES(received_at)`,
+        ON DUPLICATE KEY UPDATE consent_id=VALUES(consent_id), value_enc=VALUES(value_enc), value_band=VALUES(value_band), received_at=VALUES(received_at), value_source='마이데이터'`,
         [userId, consentId, it, encrypt(v), band(it, v), now, consentId, it],
       );
     }
@@ -55,7 +56,7 @@ export async function chooseFallback(userId: number) {
 /** 마스킹 열람 — 열람 이력 기록 (FR-046) */
 export async function maskedView(userId: number) {
   const consent = await activeConsent(userId);
-  const values = await q<any>('SELECT scope_item, value_masked, received_at FROM v_mydata_masked WHERE user_id=?', [userId]);
+  const values = await q<any>('SELECT scope_item, value_masked, received_at, value_source FROM v_mydata_masked WHERE user_id=?', [userId]);
   if (consent) await logAccess(userId, consent.consentId, '열람');
   const history = await q<any>(
     'SELECT access_type, scope_item, occurred_at FROM consent_access_log WHERE user_id=? ORDER BY access_id DESC LIMIT 20',
@@ -63,7 +64,13 @@ export async function maskedView(userId: number) {
   );
   const gate =
     (await q<any>("SELECT reason FROM gate_event WHERE gate_code='G3' AND subject_id=? AND released_at IS NULL", [userId]))[0] ?? null;
-  return { consent, values: values.map((v) => ({ item: v.scope_item, masked: v.value_masked, receivedAt: v.received_at })), history, gate };
+  return {
+    consent,
+    values: values.map((v) => ({ item: v.scope_item, masked: v.value_masked, receivedAt: v.received_at, source: v.value_source })),
+    selfIncome: await selfIncomeView(userId),
+    history,
+    gate,
+  };
 }
 
 /** M05 판정용 — 유효한 동의 범위의 값만 복호화 (메모리 내 사용, 응답에 노출하지 않음) */
@@ -83,6 +90,12 @@ export async function mydataForScreening(userId: number) {
     if (r.scope_item === '소득분위') out.incomeDecile = Number(v);
     if (r.scope_item === '주거형태') out.housingType = v;
     out.used.push(r.scope_item);
+  }
+  // R2-12: 본인이 직접 입력한 연소득이 있으면 그 값으로 다시 계산한 분위를 먼저 쓴다
+  const self = await selfIncomeDecile(userId);
+  if (self != null) {
+    out.incomeDecile = self;
+    out.used = [...out.used.filter((u) => u !== '소득분위'), '소득분위(직접 입력)'];
   }
   return out;
 }

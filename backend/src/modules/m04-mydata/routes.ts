@@ -7,6 +7,7 @@ import { audit } from '../m00-trace/service.js';
 import { activeConsent } from './consent.js';
 import { revoke } from './revoke.js';
 import * as svc from './service.js';
+import { saveSelfIncome, deleteSelfIncome, linkSelfIncome } from './selfIncome.js';
 
 export const mydataRoutes = Router();
 const item = z.enum(['소득분위', '건보료', '주거형태']);
@@ -37,6 +38,51 @@ mydataRoutes.post(
   wrap(async (req, res) => {
     await svc.chooseFallback(req.user!.userId);
     res.json({ ok: true });
+  }),
+);
+
+/** R2-12 연소득 직접 입력 (가구 연소득, 세전, 원) → 소득분위 재산정 후 다시 판정 */
+mydataRoutes.put(
+  '/mydata/self-income',
+  requirePerm('mydata:manage'),
+  wrap(async (req, res) => {
+    const { annualIncome } = z
+      .object({
+        annualIncome: z.coerce
+          .number({ error: '연소득을 숫자로 입력해 주세요' })
+          .int()
+          .min(0, '연소득은 0원 이상이에요')
+          .max(10_000_000_000, '연소득이 너무 커요'),
+      })
+      .parse(req.body);
+    await saveSelfIncome(req.user!.userId, annualIncome);
+    await audit('연소득직접입력', req.user!.userId, 'self_income', req.user!.userId);
+    emit('rescreen.requested', { userIds: [req.user!.userId], reason: '연소득 직접 입력' });
+    res.json(await svc.maskedView(req.user!.userId));
+  }),
+);
+
+/** R2-13 직접 입력으로 계산한 소득분위를 마이데이터 연동된 정보에 반영 */
+mydataRoutes.post(
+  '/mydata/self-income/link',
+  requirePerm('mydata:manage'),
+  wrap(async (req, res) => {
+    const r = await linkSelfIncome(req.user!.userId);
+    if (!r.ok) throw new HttpError(409, '먼저 연소득을 입력해 주세요', 'SELF_INCOME_REQUIRED');
+    await audit('연소득마이데이터연동', req.user!.userId, 'self_income', req.user!.userId);
+    emit('rescreen.requested', { userIds: [req.user!.userId], reason: '연소득 직접 입력 연동' });
+    res.json(await svc.maskedView(req.user!.userId));
+  }),
+);
+
+mydataRoutes.delete(
+  '/mydata/self-income',
+  requirePerm('mydata:manage'),
+  wrap(async (req, res) => {
+    await deleteSelfIncome(req.user!.userId);
+    await audit('연소득직접입력삭제', req.user!.userId, 'self_income', req.user!.userId);
+    emit('rescreen.requested', { userIds: [req.user!.userId], reason: '연소득 직접 입력 삭제' });
+    res.json(await svc.maskedView(req.user!.userId));
   }),
 );
 

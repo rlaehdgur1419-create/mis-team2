@@ -7,6 +7,9 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { post } from '@/api/client';
 import VerifyBadge from '@/components/VerifyBadge.vue';
+import IncomeGuide from '@/components/IncomeGuide.vue';
+import ApplyLink from '@/components/ApplyLink.vue';
+import { parseBand } from '@/data/medianIncome';
 
 const route = useRoute();
 const e = ref<any>(null);
@@ -15,6 +18,9 @@ const loading = ref(true);
 const tab = ref<'sum' | 'check' | 'orig'>('sum');
 const checked = ref<number[]>([]);
 const showRaw = ref(false);
+const guideOpen = ref(false);
+/** 소득 조건 'N분위 이하'의 N */
+const incomeMax = computed(() => parseBand(parsed.value.facts.find((f) => f.label === '소득')?.value)?.[1] ?? null);
 
 onMounted(async () => {
   try {
@@ -116,6 +122,11 @@ const ddayTone = computed(() => {
           </div>
           <h1 class="t1 title">{{ e.title }}</h1>
           <p class="agency">{{ e.agency }}</p>
+          <p v-if="e.incomeLimit" class="limit-note" role="note">
+            ⚠️ 이 정책은 <b>{{ e.incomeLimit.required }}</b> 대상이라 내 소득분위({{ e.incomeLimit.myBand }})로는 신청이 어려울 수 있어요.
+            정책 정보는 그대로 볼 수 있어요.
+            <button type="button" class="f-more" @click="guideOpen = true">ⓘ 소득분위 안내</button>
+          </p>
           <div v-if="e.benefit" class="benefit">
             <span class="b-label">받을 수 있는 혜택</span>
             <b class="b-val">{{ e.benefit }}</b>
@@ -126,8 +137,8 @@ const ddayTone = computed(() => {
             <span class="dd-v num">{{ ddayText }}</span>
             <span class="dd-k">{{ e.deadline ? `${e.deadline} 마감` : '상시 모집' }}</span>
           </div>
-          <a v-if="e.original.applyUrl" class="btn btn-primary btn-lg cta" :href="e.original.applyUrl" target="_blank" rel="noopener"
-            >신청하러 가기 ↗</a
+          <ApplyLink v-if="e.original.applyUrl" class="btn btn-primary btn-lg cta" :href="e.original.applyUrl" :limit="e.incomeLimit"
+            >신청하러 가기 ↗</ApplyLink
           >
           <a v-if="e.original.uri" class="btn btn-outline btn-sm" :href="e.original.uri" target="_blank" rel="noopener">원문 공고 파일</a>
         </aside>
@@ -167,6 +178,7 @@ const ddayTone = computed(() => {
             <div>
               <span class="f-k">{{ f.label }}</span>
               <b class="f-v">{{ f.value }}</b>
+              <button v-if="f.label === '소득'" type="button" class="f-more" @click="guideOpen = true">ⓘ 구간별 금액 보기</button>
             </div>
           </div>
         </div>
@@ -197,8 +209,8 @@ const ddayTone = computed(() => {
         </button>
         <div v-if="checked.length === total && total" class="next ok">
           <span>모든 준비를 마쳤어요.</span>
-          <a v-if="e.original.applyUrl" class="btn btn-primary btn-sm" :href="e.original.applyUrl" target="_blank" rel="noopener"
-            >신청하러 가기 ↗</a
+          <ApplyLink v-if="e.original.applyUrl" class="btn btn-primary btn-sm" :href="e.original.applyUrl" :limit="e.incomeLimit"
+            >신청하러 가기 ↗</ApplyLink
           >
         </div>
       </section>
@@ -219,7 +231,9 @@ const ddayTone = computed(() => {
         <pre v-if="showRaw || !origRows.length" class="orig quote">{{ e.original.text ?? '원문 텍스트 없음' }}</pre>
         <div class="row" style="margin-top: 12px">
           <a class="btn btn-outline btn-sm" :href="e.original.uri" target="_blank" rel="noopener">원문 파일</a
-          ><a class="btn btn-primary btn-sm" :href="e.original.applyUrl" target="_blank" rel="noopener">신청하러 가기 ↗</a>
+          ><ApplyLink v-if="e.original.applyUrl" class="btn btn-primary btn-sm" :href="e.original.applyUrl" :limit="e.incomeLimit"
+            >신청하러 가기 ↗</ApplyLink
+          >
         </div>
       </section>
 
@@ -228,6 +242,7 @@ const ddayTone = computed(() => {
         }}<template v-if="e.reused"> · 저장된 해설</template>
       </p>
     </template>
+    <IncomeGuide :open="guideOpen" :max-decile="incomeMax" @close="guideOpen = false" />
   </div>
 </template>
 
@@ -320,7 +335,7 @@ const ddayTone = computed(() => {
 .dday.n .dd-v {
   color: var(--fg-3);
 }
-.cta {
+.hero-side :deep(.cta) {
   justify-content: center;
   text-align: center;
 }
@@ -386,6 +401,30 @@ const ddayTone = computed(() => {
 .sec-t {
   font-size: 15px;
   margin: 18px 0 10px;
+}
+.limit-note {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--gate-border);
+  background: var(--gate-bg);
+  color: var(--gate-fg);
+  border-radius: var(--r-sm);
+  font-size: 14px;
+}
+.f-more {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.f-more:hover {
+  text-decoration: underline;
 }
 .facts {
   display: grid;

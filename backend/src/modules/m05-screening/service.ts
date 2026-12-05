@@ -7,6 +7,7 @@ import { mydataForScreening } from '../m04-mydata/service.js';
 import { judge } from './rules.js';
 import { replaceLatest, screenableRulesets } from './repo.js';
 import { originalUri } from '../m01-collect/original.js';
+import { incomeLimitFor, incomeOnlyFailure } from './incomeLimit.js';
 
 /**
  * 스크리닝 (FR-019~021). 프로필(+동의된 마이데이터)로 현행 룰셋을 판정하고 우선순위로 정렬해 저장.
@@ -25,8 +26,15 @@ export async function screen(userId: number) {
   };
   const sets = await screenableRulesets();
   const judged = sets.map((s) => ({ s, j: judge(s.rules, subject) }));
+  // R2-14 우선순위: ① 소득 조건이 있고 내 소득분위로 신청 가능 ② 그 밖의 적합 ③ 조건 미확인 ④ 소득 조건만 안 맞음 ⑤ 그 밖의 부적합
+  const tier = (x: (typeof judged)[number]) => {
+    const inc = x.j.checks.filter((c) => c.type === '소득');
+    if (x.j.fit === '적합') return inc.some((c) => c.outcome === '충족') ? 0 : 1;
+    if (x.j.fit === '조건미확인') return 2;
+    return x.j.failed.every((c) => c.type === '소득') ? 3 : 4;
+  };
   const order = (x: (typeof judged)[number]) =>
-    (x.j.fit === '적합' ? 0 : x.j.fit === '조건미확인' ? 1 : 2) * 1e6 +
+    tier(x) * 1e6 +
     (x.s.verification_status === '검증됨' ? 0 : 1) * 1e5 +
     (dday(x.s.current_deadline) ?? 9999) +
     (['충남', '대전', '세종'].some((r) => x.s.region?.includes(r)) ? 0 : 0.5);
@@ -56,7 +64,7 @@ export async function screen(userId: number) {
 
 export async function listMatches(userId: number) {
   const rows = await q<any>(
-    `SELECT v.*, p.title, p.agency, p.region, p.category, p.benefit_summary, p.current_deadline, p.apply_url, mr.cond_snapshot,
+    `SELECT v.*, p.title, p.agency, p.region, p.category, p.benefit_summary, p.current_deadline, p.apply_url, mr.cond_snapshot, mr.sensitive_snapshot,
       (SELECT dh.prev_deadline_date FROM deadline_history dh WHERE dh.policy_id=p.policy_id AND dh.change_type IN ('조기마감','수정공고','예산소진') ORDER BY dh.changed_at DESC LIMIT 1) AS prev_deadline,
       (SELECT ce.event_id FROM calendar_event ce WHERE ce.user_id=v.user_id AND ce.policy_id=p.policy_id AND ce.reg_status<>'취소' LIMIT 1) AS event_id
     FROM v_match_with_verification v JOIN policy p ON p.policy_id=v.policy_id JOIN match_result mr ON mr.match_id=v.match_id
@@ -65,6 +73,8 @@ export async function listMatches(userId: number) {
   );
   const map = (r: any) => {
     const cond = JSON.parse(r.cond_snapshot ?? '{}');
+    const sens = r.sensitive_snapshot ? JSON.parse(r.sensitive_snapshot) : null;
+    const incomeFail = incomeOnlyFailure(r.fit_result, cond, sens);
     return {
       matchId: r.match_id,
       policyId: r.policy_id,
@@ -83,24 +93,32 @@ export async function listMatches(userId: number) {
       failed: (cond.checks ?? []).filter((c: any) => c.outcome === '미충족').map((c: any) => c.label),
       eventId: r.event_id,
       applyUrl: r.apply_url,
+      /** R2-14 내 소득분위로 신청 가능한 소득 조건 정책 */
+      incomeFit: r.fit_result === '적합' && (sens?.checks ?? []).some((c: any) => c.type === '소득' && c.outcome === '충족'),
+      /** R2-14 소득 조건만 맞지 않는 정책 — 정보는 보여 주고 신청 버튼에서 경고 */
+      incomeLimit: incomeFail ? { required: incomeFail } : null,
       screenedAt: r.screened_at,
     };
   };
   const all = rows.map(map);
   const matched = all.filter((m) => m.fit !== '부적합');
-  // 0건이면 유사 조건 정책(미충족 조건이 가장 적은 순)과 사유 (FR-020)
+  const incomeLimited = all.filter((m) => m.incomeLimit);
+  // 0건이면 유사 조건 정책(미충족 조건이 가장 적은 순)과 사유 (FR-020). 소득 제약 정책은 따로 보여 주므로 뺀다
   const similar = matched.length
     ? []
     : all
-        .filter((m) => m.fit === '부적합')
+        .filter((m) => m.fit === '부적합' && !m.incomeLimit)
         .sort((a, b) => a.failed.length - b.failed.length)
         .slice(0, 5);
   return {
     screenedAt: all[0]?.screenedAt ?? null,
     total: all.length,
     matched,
+    incomeLimited,
     similar,
     summary: {
+      incomeFit: matched.filter((m) => m.incomeFit).length,
+      incomeLimited: incomeLimited.length,
       fit: matched.filter((m) => m.fit === '적합').length,
       unknown: matched.filter((m) => m.fit === '조건미확인').length,
       verified: matched.filter((m) => m.badge === '검증됨').length,
@@ -134,6 +152,7 @@ export async function evidence(matchId: number, userId: number | null) {
     matchId,
     fit: m.fit_result,
     screenedAt: m.screened_at,
+    incomeLimit: await incomeLimitFor(userId, m.policy_id),
     cond: JSON.parse(m.cond_snapshot ?? '{}'),
     policy: {
       id: policy.policy_id,
