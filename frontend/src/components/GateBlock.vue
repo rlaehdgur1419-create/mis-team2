@@ -89,7 +89,7 @@ onMounted(async () => {
   height: 22px;
   border-radius: 50%;
   background: var(--gate-border);
-  color: #fff;
+  color: var(--fg-inverse);
   display: grid;
   place-items: center;
   font-weight: 900;

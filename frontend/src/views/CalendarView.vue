@@ -285,7 +285,7 @@ async function reconnect(e: any) {
   color: var(--gate-strong);
 }
 .sat {
-  color: var(--brand-600);
+  color: var(--accent); /* R2-10 토요일: 밝은 모드는 같은 brand-600, 다크는 대비 2.53 → 7.5 */
 }
 .cell {
   min-height: 104px;
@@ -330,7 +330,7 @@ async function reconnect(e: any) {
   color: var(--gate-strong);
 }
 .cell.sat .dn {
-  color: var(--brand-600);
+  color: var(--accent); /* R2-10 토요일: 밝은 모드는 같은 brand-600, 다크는 대비 2.53 → 7.5 */
 }
 .cell.today .dn {
   background: var(--accent);

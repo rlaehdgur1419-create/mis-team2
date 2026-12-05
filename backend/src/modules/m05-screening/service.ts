@@ -97,6 +97,8 @@ export async function listMatches(userId: number) {
       incomeFit: r.fit_result === '적합' && (sens?.checks ?? []).some((c: any) => c.type === '소득' && c.outcome === '충족'),
       /** R2-14 소득 조건만 맞지 않는 정책 — 정보는 보여 주고 신청 버튼에서 경고 */
       incomeLimit: incomeFail ? { required: incomeFail } : null,
+      /** R2-11 결과 카드의 소득분위 안내 창에서 정책 조건 줄을 표시할 '소득 N분위 이하' (사용자 분위는 넣지 않음, FR-017) */
+      incomeRequired: (sens?.checks ?? []).find((c: any) => c.type === '소득')?.label ?? null,
       screenedAt: r.screened_at,
     };
   };

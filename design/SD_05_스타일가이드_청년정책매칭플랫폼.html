@@ -50,24 +50,26 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#13120E; --surface:#1C1B16; --surface-2:#25241E; --line:#33312A; --line-strong:#45433A;
-    --fg:#F3F1EB; --fg-2:#C9C5B8; --fg-3:#A29E92; --accent:#8AA9FF; --accent-hover:#B9CCFF; --accent-soft:#1D2547;
+    --bg:#080706; --surface:#1F1E19; --surface-2:#302E27; --line:#5C594F; --line-strong:#7F7B6F;
+    --fg:#F3F1EB; --fg-2:#C9C5B8; --fg-3:#A9A598; --fg-inverse:#13120E; --accent:#8AA9FF; --accent-hover:#B9CCFF; --accent-soft:#1D2547;
     --gate-bg:#2C1514; --gate-border:#F97066; --gate-fg:#FDA29B; --gate-strong:#F97066;
-    --fallback-bg:#25241E; --fallback-border:#8F8A7D; --fallback-fg:#E8E5DC;
+    --fallback-bg:#302E27; --fallback-border:#8F8A7D; --fallback-fg:#E8E5DC;
     --ok-bg:#0E2A1D; --ok-border:#2F8F5E; --ok-fg:#75E0A7;
-    --warn-bg:#2D200A; --warn-border:#B54708; --warn-fg:#FEC84B;
-    --hold-bg:#22212C; --hold-border:#5B5873; --hold-fg:#C9C6DB;
+    --warn-bg:#2D200A; --warn-border:#D9730D; --warn-fg:#FEC84B;
+    --hold-bg:#22212C; --hold-border:#7D7A99; --hold-fg:#C9C6DB;
     --info-bg:#1A2140; --info-border:#3A63EE; --info-fg:#B9CCFF; --focus:#8AA9FF;
   }
 }
+/* R2-10 (2026-12-05) 다크 테마 대비 개선: 면 단계 1.2:1↑(bg·surface·surface-2), 카드·입력란·표 테두리 3:1↑(line-strong),
+   주 버튼 글자를 어두운 색으로(fg-inverse, 대비 2.28→8.21). 서비스 frontend/src/styles/tokens.css 와 같은 값. 다크 모드 카드는 그림자 대신 line-strong 테두리. */
 :root[data-theme="dark"]{
-  --bg:#13120E; --surface:#1C1B16; --surface-2:#25241E; --line:#33312A; --line-strong:#45433A;
-  --fg:#F3F1EB; --fg-2:#C9C5B8; --fg-3:#A29E92; --accent:#8AA9FF; --accent-hover:#B9CCFF; --accent-soft:#1D2547;
+  --bg:#080706; --surface:#1F1E19; --surface-2:#302E27; --line:#5C594F; --line-strong:#7F7B6F;
+  --fg:#F3F1EB; --fg-2:#C9C5B8; --fg-3:#A9A598; --fg-inverse:#13120E; --accent:#8AA9FF; --accent-hover:#B9CCFF; --accent-soft:#1D2547;
   --gate-bg:#2C1514; --gate-border:#F97066; --gate-fg:#FDA29B; --gate-strong:#F97066;
-  --fallback-bg:#25241E; --fallback-border:#8F8A7D; --fallback-fg:#E8E5DC;
+  --fallback-bg:#302E27; --fallback-border:#8F8A7D; --fallback-fg:#E8E5DC;
   --ok-bg:#0E2A1D; --ok-border:#2F8F5E; --ok-fg:#75E0A7;
-  --warn-bg:#2D200A; --warn-border:#B54708; --warn-fg:#FEC84B;
-  --hold-bg:#22212C; --hold-border:#5B5873; --hold-fg:#C9C6DB;
+  --warn-bg:#2D200A; --warn-border:#D9730D; --warn-fg:#FEC84B;
+  --hold-bg:#22212C; --hold-border:#7D7A99; --hold-fg:#C9C6DB;
   --info-bg:#1A2140; --info-border:#3A63EE; --info-fg:#B9CCFF; --focus:#8AA9FF;
 }
 
@@ -611,7 +613,7 @@ body.drawer-open .y-drawer{transform:none}
 
   <h3 class="sub">Brand · 정책 블루 <span class="tag">--brand-*</span></h3>
   <div class="ramp" data-ramp="brand"></div>
-  <p class="muted" style="font-size:13px;margin-top:10px">주 액션 = <code>brand-600</code> (흰 글자 대비 6.6:1), hover = <code>brand-700</code>, 선택 배경 = <code>brand-50</code>. 다크 모드 액센트 = <code>brand-300</code>.</p>
+  <p class="muted" style="font-size:13px;margin-top:10px">주 액션 = <code>brand-600</code> (흰 글자 대비 6.6:1), hover = <code>brand-700</code>, 선택 배경 = <code>brand-50</code>. 다크 모드 액센트 = <code>brand-300</code>, 다크 모드 주 액션 글자 = <code>--fg-inverse #13120E</code>(대비 8.21:1, R2-10).</p>
 
   <h3 class="sub">Neutral · 한지 웜그레이 <span class="tag">--n-*</span></h3>
   <div class="ramp" data-ramp="n"></div>

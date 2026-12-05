@@ -4,7 +4,7 @@ import VerifyBadge from './VerifyBadge.vue';
 import DdayChip from './DdayChip.vue';
 import { useAuth } from '@/stores/auth';
 defineProps<{ m: any }>();
-defineEmits<{ evidence: []; explain: []; calendar: [] }>();
+defineEmits<{ evidence: []; explain: []; calendar: []; incomeGuide: [] }>();
 const auth = useAuth();
 const CAT_ICON: Record<string, string> = { 주거: '🏠', 일자리: '💼', 금융: '💰', 교육: '📚', 복지: '🤝', 문화: '🎭' };
 </script>
@@ -29,6 +29,9 @@ const CAT_ICON: Record<string, string> = { 주거: '🏠', 일자리: '💼', �
       <span v-if="m.fit === '조건미확인'" class="chip warn">조건 미확인</span>
       <span v-if="m.incomeFit" class="chip ok">내 소득분위 신청 가능</span>
       <span v-if="m.incomeLimit" class="chip gate">소득 조건 제약</span>
+      <button v-if="m.incomeFit || m.incomeLimit" type="button" class="chip" aria-label="소득분위 안내" @click="$emit('incomeGuide')">
+        ⓘ 소득분위 안내
+      </button>
       <button class="chip brand ev" @click="$emit('evidence')">§ 근거</button>
     </div>
     <p v-if="m.badge !== '검증됨' && auth.user?.isAdmin" class="note">미검증 룰셋 기반 · 검수 대기. 확인되면 알려드릴게요.</p>

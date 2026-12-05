@@ -66,7 +66,7 @@ const state = (n: number) =>
 }
 .step.current .n {
   background: var(--accent);
-  color: #fff;
+  color: var(--fg-inverse);
 }
 .step.done {
   color: var(--ok-fg);
@@ -82,6 +82,6 @@ const state = (n: number) =>
 }
 .step.blocked .n {
   background: var(--gate-border);
-  color: #fff;
+  color: var(--fg-inverse);
 }
 </style>

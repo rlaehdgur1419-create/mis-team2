@@ -1,0 +1,265 @@
+openapi: 3.1.0
+info:
+  title: 청년정책매칭플랫폼 API — 2차 변경분
+  version: 1.1.0
+  description: |
+    1차 계약(`specs/001-youth-policy-matching/contracts/openapi.yaml`)에 대한 **2차 변경분만** 적은 문서다. 2026-12-05 기준.
+    여기 없는 경로·규칙(인증, `x-perm`, 오류 형식)은 1차 계약을 그대로 따른다.
+
+    표기:
+    - `x-r2`: 근거가 된 2차 요구사항 번호
+    - `x-status`: `구현됨`(8e9cebf 시점 코드에 있음) 또는 `남은 작업`
+    - 민감값은 구간·마스킹 문자열로만 응답한다(FR-017). 정확한 분위·금액 필드는 어떤 응답에도 없다.
+servers:
+  - url: /api
+security:
+  - bearer: []
+
+paths:
+  # ---------------- 마이데이터 (M04) ----------------
+  /mydata:
+    get:
+      tags: [mydata]
+      x-perm: [mydata:manage]
+      x-r2: [R2-9, R2-12, R2-13]
+      x-status: 구현됨
+      summary: 연동 정보(마스킹) + 직접 입력 소득 요약
+      responses:
+        '200':
+          description: 1차 응답에 `values[].source`와 `selfIncome`이 더해졌다
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MydataView' }
+
+  /mydata/self-income:
+    put:
+      tags: [mydata]
+      x-perm: [mydata:manage]
+      x-r2: [R2-12]
+      x-status: 구현됨
+      summary: 가구 연소득 직접 입력·수정 (동의 여부와 무관)
+      description: 저장 후 감사 기록(금액 없음)과 `rescreen.requested` 이벤트로 즉시 재판정한다.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [annualIncome]
+              properties:
+                annualIncome: { type: integer, minimum: 0, maximum: 10000000000, description: '원 단위, 세전. 화면은 만 원 단위로 받아 변환' }
+      responses:
+        '200': { description: 갱신된 MydataView, content: { application/json: { schema: { $ref: '#/components/schemas/MydataView' } } } }
+        '400': { description: 'VALIDATION — 숫자 아님, 음수, 100억 원 초과' }
+    delete:
+      tags: [mydata]
+      x-perm: [mydata:manage]
+      x-r2: [R2-12, R2-13]
+      x-status: 구현됨
+      summary: 직접 입력 소득 삭제(즉시 파기) + 그 값으로 연동한 소득분위 파기
+      responses:
+        '200': { description: 갱신된 MydataView, content: { application/json: { schema: { $ref: '#/components/schemas/MydataView' } } } }
+
+  /mydata/self-income/link:
+    post:
+      tags: [mydata]
+      x-perm: [mydata:manage]
+      x-r2: [R2-13]
+      x-status: 구현됨
+      summary: 직접 입력으로 계산한 소득분위를 '연동된 정보'에 반영
+      description: |
+        동의가 없으면 소득분위만 동의한 새 동의를 만들고, 소득분위 동의가 빠져 있으면 그 항목만 켠다.
+        `mydata_value.value_source='직접입력'`으로 저장하고 동의 이력·감사 기록을 남긴 뒤 재판정한다.
+      responses:
+        '200': { description: 갱신된 MydataView, content: { application/json: { schema: { $ref: '#/components/schemas/MydataView' } } } }
+        '409': { description: SELF_INCOME_REQUIRED — 직접 입력한 연소득이 없음 }
+
+  # ---------------- 스크리닝 (M05) ----------------
+  /matches:
+    get:
+      tags: [screening]
+      x-perm: [match:screen]
+      x-r2: [R2-14]
+      x-status: 구현됨
+      summary: 결과 목록 — 소득 단계 순서와 소득 제약 영역
+      description: |
+        `matched`는 ①(incomeFit) → ② → ③(조건미확인) 순서, 같은 단계 안에서는 1차 우선순위(검증 상태·마감일·지역).
+        소득 조건만 미충족인 정책은 `incomeLimited`에 따로 담는다. 소득 외 조건 미충족은 어디에도 없다.
+      responses:
+        '200':
+          description: 결과
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matched: { type: array, items: { $ref: '#/components/schemas/MatchCard' } }
+                  incomeLimited: { type: array, items: { $ref: '#/components/schemas/MatchCard' } }
+                  similar: { type: array, items: { $ref: '#/components/schemas/MatchCard' }, description: '적합 0건일 때 유사 정책(소득 제약 정책 제외, FR-020)' }
+                  summary:
+                    type: object
+                    properties:
+                      incomeFit: { type: integer, description: '결과 머리글의 "내 소득분위 신청 가능 N건"' }
+                      incomeLimited: { type: integer }
+                      fit: { type: integer }
+                      unknown: { type: integer }
+
+  /matches/{id}/evidence:
+    get:
+      tags: [screening]
+      x-perm: [match:screen, review:work]
+      x-r2: [R2-6, R2-7, R2-14]
+      x-status: 구현됨
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200':
+          description: 1차 근거(C5)에 `incomeLimit`이 더해졌다. 원문 링크는 `/announcements/{docId}/original`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  incomeLimit: { $ref: '#/components/schemas/IncomeLimit' }
+
+  # ---------------- 해설 (M06) ----------------
+  /explanations/policy/{policyId}:
+    get:
+      tags: [explain]
+      x-perm: [explain:view]
+      x-r2: [R2-3, R2-5, R2-6, R2-14]
+      parameters: [{ name: policyId, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200':
+          description: 해설
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Explanation' }
+        '404':
+          description: |
+            NOT_FOUND — 현재 판본이 없는 정책(예: 원문 수집 실패). **[남은 작업 R2-6]** 화면은 오류 문구 대신
+            '이 정책은 아직 해설을 준비 중이에요'와 주관 기관 링크를 보여 준다.
+  /explanations/compose:
+    post:
+      tags: [explain]
+      x-perm: [explain:view]
+      x-r2: [R2-3, R2-6, R2-14]
+      description: 응답 형식은 GET /explanations/policy/{policyId}와 같다.
+      responses:
+        '200': { description: 해설, content: { application/json: { schema: { $ref: '#/components/schemas/Explanation' } } } }
+
+  # ---------------- 원문 (M01) ----------------
+  /announcements/{docId}/original:
+    get:
+      tags: [collect]
+      security: []
+      x-r2: [R2-6]
+      x-status: 구현됨
+      summary: 수집한 공고 원문을 문서 형태로 보여 주는 공개 HTML 페이지
+      parameters: [{ name: docId, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: 'text/html — 정책명·기관·출처·판본·수집일·원문 텍스트(없으면 수집 실패 안내)', content: { text/html: {} } }
+        '404': { description: "text/html — '원문을 찾을 수 없어요' 안내 페이지(오류 화면 아님)", content: { text/html: {} } }
+
+  # ---------------- 대시보드 ----------------
+  /dashboard/overview:
+    get:
+      tags: [dashboard]
+      security: []
+      x-r2: [R2-1, R2-4]
+      x-status: 구현됨
+      summary: 공개 지표 — 마감 임박 정책에 policy_id와 이전 D-Day 포함
+      responses:
+        '200':
+          description: '`deadlines[]`에 `policy_id`(해설 화면 이동, R2-1), `dday`, `prev_dday`(마감일 변경 표시, R2-4)'
+
+  # ---------------- 인증 ----------------
+  /auth/login:
+    post:
+      tags: [auth]
+      security: []
+      x-r2: [R2-8]
+      x-status: 구현됨
+      description: 계약 변화 없음. 관리자(admin·ops) 비밀번호는 `backend/.env`의 `SEED_ADMIN_PASSWORD`로만 정하고 어떤 응답·문서에도 없다.
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    MydataView:
+      type: object
+      properties:
+        values:
+          type: array
+          items:
+            type: object
+            properties:
+              item: { type: string, enum: [소득분위, 건보료, 주거형태] }
+              masked: { type: string, examples: ['3–4분위', '월 ●●,●●●원'] }
+              receivedAt: { type: [string, 'null'] }
+              source: { type: string, enum: [마이데이터, 직접입력], description: 'R2-13 화면의 "직접 입력" 표시' }
+        selfIncome:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/SelfIncomeView'
+    SelfIncomeView:
+      type: object
+      description: 금액 원본·정확한 분위는 내려주지 않는다(FR-017)
+      properties:
+        masked: { type: string, examples: ['연 3,●●●만 원'] }
+        band: { type: string, examples: ['3–4분위'] }
+        linked: { type: boolean, description: '현재 값으로 연동됨 → "✓ 마이데이터 연동됨"' }
+        linkedBefore: { type: boolean, description: '예전 값으로 연동됨 → "바뀐 값 다시 연동"' }
+        householdSize: { type: integer }
+        householdFromProfile: { type: boolean, description: 'false면 "1인 가구로 계산했어요" 안내' }
+        medianYear: { type: integer, examples: [2026] }
+        enteredAt: { type: string }
+    IncomeLimit:
+      oneOf:
+        - type: 'null'
+        - type: object
+          properties:
+            required: { type: string, examples: ['소득 8분위 이하'] }
+            myBand: { type: string, examples: ['9–10분위'] }
+    MatchCard:
+      type: object
+      description: 1차 결과 카드 필드에 아래가 더해졌다
+      properties:
+        incomeFit: { type: boolean, description: "① '내 소득분위 신청 가능'" }
+        incomeRequired: { type: [string, 'null'], x-r2: R2-11, x-status: 구현됨, description: "정책 소득 조건 문자열(예: '소득 8분위 이하'). 안내 창의 조건 해당 줄 표시용. 소득 판정 근거가 없으면 null" }
+        incomeLimit:
+          oneOf:
+            - type: 'null'
+            - type: object
+              properties:
+                required: { type: string }
+        badge: { type: string, description: "검증 상태. 화면은 일반 사용자에게 '검증됨'만 보여 준다(FR-207)" }
+    Explanation:
+      type: object
+      properties:
+        explanationId: { type: integer }
+        policyId: { type: integer }
+        title: { type: string }
+        agency: { type: string }
+        benefit: { type: [string, 'null'] }
+        deadline: { type: [string, 'null'] }
+        dday: { type: [string, 'null'] }
+        category: { type: [string, 'null'], x-r2: R2-3 }
+        region: { type: [string, 'null'], x-r2: R2-3 }
+        verification: { type: string, x-r2: R2-3, description: '화면 표시는 FR-207 규칙을 따른다' }
+        status: { type: string, enum: [성공, 실패], description: "실패면 '요약 미제공' + 원문 링크(FR-026)" }
+        summary: { type: [string, 'null'] }
+        checklist: { type: array, items: { type: string } }
+        reused: { type: boolean }
+        revision: { type: integer }
+        original:
+          type: object
+          properties:
+            uri: { type: [string, 'null'], description: '/api/announcements/{docId}/original' }
+            available:
+              type: boolean
+              x-r2: R2-6
+              x-status: 남은 작업
+              description: '원문 텍스트가 있으면 true. 화면의 원문 링크 3개는 uri && available일 때만 그린다(FR-206d)'
+            applyUrl: { type: [string, 'null'], x-r2: R2-5, description: '신청 사이트 → 주관 기관 홈페이지 → 온통청년 메인' }
+            text: { type: [string, 'null'] }
+        incomeLimit: { $ref: '#/components/schemas/IncomeLimit' }

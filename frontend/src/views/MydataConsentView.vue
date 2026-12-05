@@ -52,7 +52,8 @@ async function saveIncome() {
     editingIncome.value = false;
     toast(`소득분위를 다시 계산했어요 (${data.value.selfIncome.band})`);
   } catch (e: any) {
-    incomeErr.value = e.message;
+    // FR-212a 거부 이유: 서버 검증의 항목별 문구(예: '연소득이 너무 커요')를 먼저 보여 준다
+    incomeErr.value = e.data?.fields?.[0]?.message ?? e.message;
   } finally {
     savingIncome.value = false;
   }
@@ -365,7 +366,7 @@ async function revokeItem(item?: string) {
   display: grid;
   place-items: center;
   font-weight: 800;
-  color: #fff;
+  color: var(--fg-inverse);
   flex: none;
 }
 .item[aria-checked='true'] .box {

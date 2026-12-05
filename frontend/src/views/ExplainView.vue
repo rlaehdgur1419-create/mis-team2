@@ -5,7 +5,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { post } from '@/api/client';
+import { ApiError, get, post } from '@/api/client';
 import VerifyBadge from '@/components/VerifyBadge.vue';
 import IncomeGuide from '@/components/IncomeGuide.vue';
 import ApplyLink from '@/components/ApplyLink.vue';
@@ -14,6 +14,10 @@ import { parseBand } from '@/data/medianIncome';
 const route = useRoute();
 const e = ref<any>(null);
 const err = ref('');
+/** R2-6 현재 판본이 없는 정책(원문 수집 실패 등) — 오류 대신 '해설 준비 중' 안내 */
+const notReady = ref(false);
+/** R2-11 안내 창에서 강조할 내 구간(두 분위 묶음). 해설 응답의 소득 제약 정보 → 없으면 마이데이터 화면과 같은 값 */
+const myBand = ref<[number, number] | null>(null);
 const loading = ref(true);
 const tab = ref<'sum' | 'check' | 'orig'>('sum');
 const checked = ref<number[]>([]);
@@ -26,13 +30,21 @@ onMounted(async () => {
   try {
     e.value = await post('/explanations/compose', { policyId: Number(route.params.policyId) });
   } catch (x: any) {
-    err.value = x.message;
+    if (x instanceof ApiError && (x.status === 404 || x.code === 'NOT_FOUND')) notReady.value = true;
+    else err.value = x.message;
   } finally {
     loading.value = false;
   }
   const saved = localStorage.getItem(`ypm.check.${route.params.policyId}`);
   if (saved) checked.value = JSON.parse(saved);
+  myBand.value = parseBand(e.value?.incomeLimit?.myBand);
+  if (!myBand.value && e.value) {
+    const d = await get<any>('/mydata').catch(() => null);
+    myBand.value = parseBand(d?.selfIncome?.band ?? d?.values?.find((v: any) => v.item === '소득분위')?.masked);
+  }
 });
+/** R2-6 원문 텍스트가 있을 때만 원문 링크 3개를 그린다 (FR-206d) */
+const hasOriginal = computed(() => !!e.value?.original?.uri && e.value?.original?.available !== false);
 function toggle(i: number) {
   checked.value = checked.value.includes(i) ? checked.value.filter((x) => x !== i) : [...checked.value, i];
   localStorage.setItem(`ypm.check.${route.params.policyId}`, JSON.stringify(checked.value));
@@ -110,6 +122,11 @@ const ddayTone = computed(() => {
       <div class="sk w55" />
     </div>
     <p v-if="err" class="fallback">↪ {{ err }}</p>
+    <div v-if="notReady" class="fallback" role="status">
+      <b>↪ 이 정책은 아직 해설을 준비 중이에요</b>
+      <p style="margin: 6px 0 10px">공고 원문을 정리하고 있어요. 정리가 끝나면 쉬운 해설을 볼 수 있어요.</p>
+      <RouterLink class="btn btn-outline btn-sm" to="/screening">혜택 결과로 돌아가기</RouterLink>
+    </div>
 
     <template v-if="e">
       <!-- 히어로: 무엇을 받고, 언제까지, 어디서 신청하는지 -->
@@ -140,7 +157,8 @@ const ddayTone = computed(() => {
           <ApplyLink v-if="e.original.applyUrl" class="btn btn-primary btn-lg cta" :href="e.original.applyUrl" :limit="e.incomeLimit"
             >신청하러 가기 ↗</ApplyLink
           >
-          <a v-if="e.original.uri" class="btn btn-outline btn-sm" :href="e.original.uri" target="_blank" rel="noopener">원문 공고 파일</a>
+          <a v-if="hasOriginal" class="btn btn-outline btn-sm" :href="e.original.uri" target="_blank" rel="noopener">원문 공고 파일</a>
+          <span v-else class="cap no-orig">원문 없음 · 주관 기관 안내를 확인해 주세요</span>
         </aside>
       </section>
 
@@ -165,7 +183,8 @@ const ddayTone = computed(() => {
       <div v-if="e.status === '실패' && tab !== 'orig'" class="fallback">
         <b>↪ 요약 미제공</b>
         <p style="margin: 6px 0 10px">이 공고는 쉬운 해설을 만들지 못했어요(원문 텍스트를 읽을 수 없음). 원문에서 직접 확인해 주세요.</p>
-        <a class="btn btn-outline btn-sm" :href="e.original.uri" target="_blank" rel="noopener">원문 공고 열기</a>
+        <a v-if="hasOriginal" class="btn btn-outline btn-sm" :href="e.original.uri" target="_blank" rel="noopener">원문 공고 열기</a>
+        <span v-else class="cap no-orig">원문 없음 · 주관 기관 안내를 확인해 주세요</span>
       </div>
 
       <!-- 1. 자격 확인 -->
@@ -230,7 +249,8 @@ const ddayTone = computed(() => {
         </button>
         <pre v-if="showRaw || !origRows.length" class="orig quote">{{ e.original.text ?? '원문 텍스트 없음' }}</pre>
         <div class="row" style="margin-top: 12px">
-          <a class="btn btn-outline btn-sm" :href="e.original.uri" target="_blank" rel="noopener">원문 파일</a
+          <a v-if="hasOriginal" class="btn btn-outline btn-sm" :href="e.original.uri" target="_blank" rel="noopener">원문 파일</a
+          ><span v-else class="cap no-orig">원문 없음 · 주관 기관 안내를 확인해 주세요</span
           ><ApplyLink v-if="e.original.applyUrl" class="btn btn-primary btn-sm" :href="e.original.applyUrl" :limit="e.incomeLimit"
             >신청하러 가기 ↗</ApplyLink
           >
@@ -242,11 +262,15 @@ const ddayTone = computed(() => {
         }}<template v-if="e.reused"> · 저장된 해설</template>
       </p>
     </template>
-    <IncomeGuide :open="guideOpen" :max-decile="incomeMax" @close="guideOpen = false" />
+    <IncomeGuide :open="guideOpen" :my-band="myBand" :max-decile="incomeMax" @close="guideOpen = false" />
   </div>
 </template>
 
 <style scoped>
+.no-orig {
+  align-self: center;
+  color: var(--fg-3);
+}
 .back {
   margin-bottom: 12px;
 }
@@ -256,7 +280,7 @@ const ddayTone = computed(() => {
   grid-template-columns: minmax(0, 1fr) 220px;
   gap: 24px;
   padding: 24px;
-  background: linear-gradient(135deg, var(--brand-50) 0%, var(--surface) 60%);
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 60%); /* R2-10 다크에서도 어두운 시작색 */
   border-top: 4px solid var(--accent);
 }
 .meta {
@@ -387,7 +411,7 @@ const ddayTone = computed(() => {
 }
 .steps li.done .n {
   background: var(--ok-fg);
-  color: #fff;
+  color: var(--fg-inverse);
 }
 /* 자격 */
 .intro {
@@ -539,7 +563,7 @@ const ddayTone = computed(() => {
   place-items: center;
   flex: none;
   font-weight: 800;
-  color: #fff;
+  color: var(--fg-inverse);
 }
 .ck[aria-checked='true'] .box {
   background: var(--ok-fg);

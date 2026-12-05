@@ -503,3 +503,14 @@ textarea.input {
   max-width: 100%;
   overflow-x: auto;
 }
+
+/* R2-10 다크 모드 영역 구분 (FR-210b): 그림자가 보이지 않는 어두운 바탕에서는 카드·표에 테두리를 준다.
+   테두리는 바로 아래 면과 3:1 이상인 --line-strong. 장식용 구분선(--line)은 그대로 둔다. 입력란은 원래 --line-strong. */
+:root[data-theme='dark'] .card {
+  box-shadow: none;
+  border: 1px solid var(--line-strong);
+}
+:root[data-theme='dark'] .table th,
+:root[data-theme='dark'] .table td {
+  border-bottom-color: var(--line-strong);
+}

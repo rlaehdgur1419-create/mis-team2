@@ -10,3 +10,6 @@ logs/
 .idea/
 *.swp
 !.env.example
+
+# DB 백업 (plan R-205, 커밋하지 않음)
+backup/

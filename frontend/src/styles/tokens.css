@@ -88,14 +88,16 @@
   --fs-caption: 12.5px;
 }
 :root[data-theme='dark'] {
-  --bg: #13120e;
-  --surface: #1c1b16;
-  --surface-2: #25241e;
-  --line: #33312a;
-  --line-strong: #45433a;
+  /* R2-10 (2026-12-05): 면 단계·테두리 대비를 올리고, 주 버튼 글자를 어두운 색으로 (scripts/check-contrast.mjs 통과) */
+  --bg: #080706;
+  --surface: #1f1e19;
+  --surface-2: #302e27;
+  --line: #5c594f;
+  --line-strong: #7f7b6f;
   --fg: #f3f1eb;
   --fg-2: #c9c5b8;
-  --fg-3: #a29e92;
+  --fg-3: #a9a598;
+  --fg-inverse: #13120e;
   --accent: #8aa9ff;
   --accent-hover: #b9ccff;
   --accent-soft: #1d2547;
@@ -103,17 +105,17 @@
   --gate-border: #f97066;
   --gate-fg: #fda29b;
   --gate-strong: #f97066;
-  --fallback-bg: #25241e;
+  --fallback-bg: #302e27;
   --fallback-border: #8f8a7d;
   --fallback-fg: #e8e5dc;
   --ok-bg: #0e2a1d;
   --ok-border: #2f8f5e;
   --ok-fg: #75e0a7;
   --warn-bg: #2d200a;
-  --warn-border: #b54708;
+  --warn-border: #d9730d;
   --warn-fg: #fec84b;
   --hold-bg: #22212c;
-  --hold-border: #5b5873;
+  --hold-border: #7d7a99;
   --hold-fg: #c9c6db;
   --info-bg: #1a2140;
   --info-border: #3a63ee;

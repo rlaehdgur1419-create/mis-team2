@@ -6,6 +6,7 @@ import { emit, on } from '../../common/events.js';
 import { recordGate, clearGate, audit } from '../m00-trace/service.js';
 import { parseDoc } from './parser.js';
 import { extract, type ExtractedRule } from './llm.js';
+import { originalUri } from '../m01-collect/original.js';
 
 /**
  * 룰셋 생성 (FR-008~011, FR-021). 판본마다 새 버전, 정책당 현행 1개.
@@ -116,7 +117,8 @@ export async function getRuleset(id: number) {
     'SELECT ruleset_id, version, verification_status, confidence_score, is_current, created_at FROM eligibility_ruleset WHERE policy_id=? ORDER BY version DESC',
     [rs.policy_id],
   );
-  return { ...rs, rules, versions };
+  // R2-6 raw_uri는 모의 커넥터의 가상 주소라 열리지 않는다 → 수집한 원문 페이지 주소로 바꿔 내려준다 (FR-206b)
+  return { ...rs, raw_uri: originalUri(rs.doc_id), rules, versions };
 }
 
 /** 환류 처리 실패는 판정을 되돌리지 않고 M00 감사 로그에 남긴다 (T105) */

@@ -119,7 +119,7 @@ async function save() {
   background: var(--surface);
   cursor: pointer;
   font-weight: 800;
-  color: #fff;
+  color: var(--fg-inverse);
 }
 .cb[aria-checked='true'] {
   background: var(--accent);

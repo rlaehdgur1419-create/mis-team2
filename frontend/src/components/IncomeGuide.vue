@@ -153,6 +153,9 @@ const common = computed(() => COMMON_PCTS.map((p) => ({ p, amt: won(amountOf(p, 
   padding: 56px 16px 16px;
   overflow-y: auto;
 }
+:root[data-theme='dark'] .scrim {
+  background: rgba(0, 0, 0, 0.6); /* R2-10 어두운 바탕에서도 덮개가 보이게 */
+}
 .dlg {
   background: var(--surface);
   border: 1px solid var(--line);

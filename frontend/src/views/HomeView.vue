@@ -631,7 +631,7 @@ watch(
 }
 .gcard.active .gid {
   background: var(--gate-border);
-  color: #fff;
+  color: var(--fg-inverse);
 }
 @media (max-width: 1100px) {
   .flow {

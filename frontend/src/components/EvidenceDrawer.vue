@@ -3,14 +3,26 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import VerifyBadge from './VerifyBadge.vue';
 import ApplyLink from './ApplyLink.vue';
+import IncomeGuide from './IncomeGuide.vue';
+import { parseBand } from '@/data/medianIncome';
 import { useAuth } from '@/stores/auth';
-defineProps<{ data: any | null; loading?: boolean }>();
+const props = defineProps<{ data: any | null; loading?: boolean; myBand?: [number, number] | null }>();
 const emit = defineEmits<{ close: [] }>();
 const auth = useAuth();
 const panel = ref<HTMLElement | null>(null);
+/** R2-11 '소득: N분위 이하' 옆 구간별 금액 안내 창 */
+const guideOpen = ref(false);
+const guideMax = ref<number | null>(null);
+const guideBand = () => props.myBand ?? parseBand(props.data?.incomeLimit?.myBand);
+function openGuide(r: any) {
+  guideMax.value = r.comparator === '<=' ? Number(r.threshold_num) : null;
+  guideOpen.value = true;
+}
 const opener = document.activeElement as HTMLElement | null;
 const onKey = (e: KeyboardEvent) => {
-  if (e.key === 'Escape') close();
+  // 안내 창(IncomeGuide) 안에서 누른 Esc는 안내 창만 닫는다 — 안내 창이 먼저 닫혀 guideOpen이 바뀐 뒤 여기 도달하므로 대상 위치로 판단
+  const inGuide = (e.target as Element | null)?.closest?.('[aria-labelledby="ig-title"]');
+  if (e.key === 'Escape' && !guideOpen.value && !inGuide) close();
 };
 function close() {
   emit('close');
@@ -69,6 +81,7 @@ const label = (r: any) => {
           <ul class="ev">
             <li v-for="r in data.rules" :key="r.rule_id">
               <span class="chip">{{ r.rule_type }}</span> <b>{{ label(r) }}</b>
+              <button v-if="r.rule_type === '소득'" type="button" class="chip guide-btn" @click="openGuide(r)">ⓘ 구간별 금액</button>
               <blockquote class="quote">“{{ r.evidence_text || '근거 문장 없음' }}”</blockquote>
             </li>
           </ul>
@@ -85,9 +98,14 @@ const label = (r: any) => {
         </template>
       </aside>
     </div>
+    <IncomeGuide :open="guideOpen" :my-band="guideBand()" :max-decile="guideMax" @close="guideOpen = false" />
   </Teleport>
 </template>
 <style scoped>
+.guide-btn {
+  margin-left: 6px;
+  cursor: pointer;
+}
 .scrim {
   position: fixed;
   inset: 0;
@@ -95,6 +113,9 @@ const label = (r: any) => {
   z-index: 80;
   display: flex;
   justify-content: flex-end;
+}
+:root[data-theme='dark'] .scrim {
+  background: rgba(0, 0, 0, 0.6); /* R2-10 어두운 바탕에서도 덮개가 보이게 */
 }
 .drawer {
   width: 480px;

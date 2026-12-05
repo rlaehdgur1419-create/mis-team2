@@ -226,7 +226,7 @@ onMounted(() => {
   top: 2px;
   right: 0;
   background: var(--gate-border);
-  color: #fff;
+  color: var(--fg-inverse);
   font-size: 10.5px;
   min-width: 18px;
   height: 18px;
@@ -255,7 +255,7 @@ onMounted(() => {
   height: 30px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--fg-inverse);
   display: grid;
   place-items: center;
   font-size: 13px;
@@ -347,6 +347,18 @@ onMounted(() => {
   .notices {
     width: calc(100vw - 32px);
     right: -60px;
+  }
+}
+/* SC-212 (2차): 폭 360px에서 로그인 상태 헤더가 넘쳐 가로 스크롤이 생기던 문제. 역할 칩은 사용자 메뉴 안에서 보인다 */
+@media (max-width: 420px) {
+  .user-btn .chip {
+    display: none;
+  }
+  .user-btn {
+    padding-right: 4px;
+  }
+  .right {
+    gap: 2px;
   }
 }
 </style>

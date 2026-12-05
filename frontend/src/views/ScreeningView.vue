@@ -7,6 +7,8 @@ import { toast } from '@/stores/toast';
 import ProgressRail from '@/components/ProgressRail.vue';
 import PolicyCard from '@/components/PolicyCard.vue';
 import EvidenceDrawer from '@/components/EvidenceDrawer.vue';
+import IncomeGuide from '@/components/IncomeGuide.vue';
+import { parseBand } from '@/data/medianIncome';
 
 const router = useRouter();
 const r = ref<any>(null);
@@ -17,6 +19,19 @@ const cat = ref('');
 const ev = ref<any>(null);
 const evOpen = ref(false);
 const calFail = ref<string | null>(null);
+/** R2-11 소득분위 안내 창 — 화면에 하나만 두고 카드가 연다 */
+const guideOpen = ref(false);
+const guideMax = ref<number | null>(null);
+/** 내 구간(두 분위 묶음): 직접 입력 > 마이데이터 (마이데이터 화면과 같은 식, FR-017) */
+const myBand = ref<[number, number] | null>(null);
+function openGuide(m: any) {
+  guideMax.value = parseBand(m.incomeRequired ?? m.incomeLimit?.required)?.[1] ?? null;
+  guideOpen.value = true;
+}
+async function loadBand() {
+  const d = await get<any>('/mydata').catch(() => null);
+  myBand.value = parseBand(d?.selfIncome?.band ?? d?.values?.find((v: any) => v.item === '소득분위')?.masked);
+}
 
 const list = computed(() =>
   (r.value?.matched ?? []).filter(
@@ -62,7 +77,10 @@ async function addCal(m: any, provider: 'Google' | null = 'Google') {
     alert(e.message);
   }
 }
-onMounted(load);
+onMounted(() => {
+  load();
+  loadBand();
+});
 </script>
 
 <template>
@@ -113,6 +131,7 @@ onMounted(load);
           @evidence="openEvidence(m)"
           @explain="router.push(`/explain/${m.policyId}`)"
           @calendar="addCal(m)"
+          @income-guide="openGuide(m)"
         />
       </TransitionGroup>
       <section v-if="r.incomeLimited?.length && filter === 'all'" class="limited">
@@ -133,6 +152,7 @@ onMounted(load);
             @evidence="openEvidence(m)"
             @explain="router.push(`/explain/${m.policyId}`)"
             @calendar="addCal(m)"
+            @income-guide="openGuide(m)"
           />
         </div>
       </section>
@@ -151,7 +171,8 @@ onMounted(load);
       </div>
     </template>
     <div v-else class="empty">혜택을 찾는 중이에요…</div>
-    <EvidenceDrawer v-if="evOpen" :data="ev" @close="evOpen = false" />
+    <EvidenceDrawer v-if="evOpen" :data="ev" :my-band="myBand" @close="evOpen = false" />
+    <IncomeGuide :open="guideOpen" :my-band="myBand" :max-decile="guideMax" @close="guideOpen = false" />
   </div>
 </template>
 <style scoped>

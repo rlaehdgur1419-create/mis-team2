@@ -108,7 +108,8 @@ export async function compose(policyId: number, userId: number | null) {
     checklist: items.map((i) => i.label),
     reused,
     revision: p.revision_no,
-    original: { uri: originalUri(p.doc_id), applyUrl: p.apply_url, text: p.raw_text },
+    /** R2-6 available: 원문 텍스트가 있을 때만 화면에 원문 링크를 그린다 (FR-206d) */
+    original: { uri: originalUri(p.doc_id), available: !!p.raw_text, applyUrl: p.apply_url, text: p.raw_text },
     /** R2-14 내 소득분위로는 신청이 어려우면 { required, myBand } — 신청 버튼에서 경고창 */
     incomeLimit: await incomeLimitFor(userId, policyId),
   };
